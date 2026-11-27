@@ -308,7 +308,7 @@ MediaController::MediaController(QWidget *parent)
 
     // Aumenta il volume del 5%.
     auto *volumeUpShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Plus), this);
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Up), this);
 
     volumeUpShortcut->setContext(Qt::WindowShortcut);
 
@@ -319,7 +319,7 @@ MediaController::MediaController(QWidget *parent)
 
     // Diminuisce il volume del 5%.
     auto *volumeDownShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Minus), this);
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Down), this);
 
     volumeDownShortcut->setContext(Qt::WindowShortcut);
 

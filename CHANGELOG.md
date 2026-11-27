@@ -12,7 +12,7 @@ All notable changes to this project are documented in this file.
   player cannot execute the requested command.
 - `Shift+Left` to rewind and `Shift+Right` to advance 5 seconds when the player
   supports seeking.
-- `Ctrl+Plus` and `Ctrl+Minus` shortcuts to adjust the selected player's
+- `Ctrl+Up` and `Ctrl+Down` shortcuts to adjust the selected player's
   volume in 5% increments, bounded between 0% and 100%.
 - A per-player volume slider and percentage label.
 
