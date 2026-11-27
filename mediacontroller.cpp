@@ -860,7 +860,6 @@ void MediaController::setPlayerVolume(double volume)
         qWarning() << "Errore durante la modifica del volume:"
                    << reply.error().message();
     }
-
 }
 
 void MediaController::toggleMute()
