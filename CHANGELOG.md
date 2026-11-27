@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
   - `Ctrl+R` to refresh players and metadata.
   - `Space` to toggle play/pause.
   - `Shift+Left` to rewind 5 seconds when the player supports seeking.
+  - `Shift+Right` to advance 5 seconds when the player supports seeking.
   - `Ctrl+Right` to play the next track.
   - `Ctrl+Left` to play the previous track.
   - `Esc` to hide the controller.

@@ -86,6 +86,7 @@ When the controller window is active, the following shortcuts are available:
 | `Ctrl + R` | Refresh players and metadata |
 | `Space` | Play / pause |
 | `Shift + Left` | Rewind 5 seconds |
+| `Shift + Right` | Advance 5 seconds |
 | `Ctrl + Right` | Next track |
 | `Ctrl + Left` | Previous track |
 | `Esc` | Hide the controller |
