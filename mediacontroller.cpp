@@ -759,9 +759,6 @@ void MediaController::adjustVolume(double offset)
         return;
     }
 
-    const double newVolume =
-        qBound(0.0, currentVolume.toDouble() + offset, 1.0);
-
     setPlayerVolume(currentVolume.toDouble() + offset);
 }
 
