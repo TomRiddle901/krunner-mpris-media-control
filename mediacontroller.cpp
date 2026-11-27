@@ -6,6 +6,7 @@
 #include <QDBusConnectionInterface>
 #include <QDBusArgument>
 #include <QDBusInterface>
+#include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QDBusReply>
 #include <QDBusVariant>
@@ -293,6 +294,17 @@ MediaController::MediaController(QWidget *parent)
 
     connect(refreshShortcut, &QShortcut::activated,
             this, &MediaController::refreshCurrentPlayer);
+
+    // Arresta la riproduzione.
+    auto *stopShortcut =
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_S), this);
+
+    stopShortcut->setContext(Qt::WindowShortcut);
+
+    connect(stopShortcut, &QShortcut::activated,
+            this, [this]() {
+                callPlayer(QStringLiteral("Stop"));
+    });
 
     // Aumenta il volume del 5%.
     auto *volumeUpShortcut =
@@ -734,10 +746,26 @@ QIcon MediaController::playerIcon(const QString &service) const
 
 void MediaController::callPlayer(const QString &method)
 {
-    QDBusInterface player(currentService(), kRootPath, kPlayerInterface,
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(service, kRootPath, kPlayerInterface,
                           QDBusConnection::sessionBus());
-    if (player.isValid())
-        player.call(method);
+
+    if (!player.isValid()) {
+        qWarning() << "Impossibile raggiungere il lettore MPRIS:"
+                   << service;
+        return;
+    }
+
+    const QDBusMessage result = player.call(method);
+
+    if (result.type() == QDBusMessage::ErrorMessage) {
+        qWarning() << "Errore durante l'esecuzione del comando MPRIS:"
+                   << method << result.errorMessage();
+    }
 }
 
 void MediaController::adjustVolume(double offset)
