@@ -4,12 +4,14 @@ All notable changes to this project are documented in this file.
 
 ---
 
-## [Unreleased]
+## [2.1.2] - 2026-11-27
 
 ### Added
 
 - `Ctrl+S` shortcut to stop playback; MPRIS command errors are logged when a
   player cannot execute the requested command.
+- `Shift+Left` to rewind and `Shift+Right` to advance 5 seconds when the player
+  supports seeking.
 - `Ctrl+Plus` and `Ctrl+Minus` shortcuts to adjust the selected player's
   volume in 5% increments, bounded between 0% and 100%.
 - A per-player volume slider and percentage label.
@@ -28,8 +30,6 @@ All notable changes to this project are documented in this file.
   - `Ctrl+Q` to quit the application.
   - `Ctrl+R` to refresh players and metadata.
   - `Space` to toggle play/pause.
-  - `Shift+Left` to rewind 5 seconds when the player supports seeking.
-  - `Shift+Right` to advance 5 seconds when the player supports seeking.
   - `Ctrl+Right` to play the next track.
   - `Ctrl+Left` to play the previous track.
   - `Esc` to hide the controller.
