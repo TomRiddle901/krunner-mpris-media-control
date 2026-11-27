@@ -23,7 +23,7 @@ All notable changes to this project are documented in this file.
 - Documented that these shortcuts work only while the controller window is
   active; `Alt+M` remains the KDE custom shortcut for showing it.
 
-## [2.1.0] - 2026-11-13
+## [2.1.0](https://github.com/TomRiddle901/krunner-mpris-media-control/releases/tag/MPRISMediaControl_2.1.0) - 2026-11-13
 
 ### Added
 
@@ -57,7 +57,7 @@ All notable changes to this project are documented in this file.
 - Clickable and draggable playback position slider.
 - Automatic playback information updates.
 
-## [1.0.1] - 2026-11-06
+## [1.0.1](https://github.com/TomRiddle901/krunner-mpris-media-control/releases/tag/MPRISMediaControl_1.0.1) - 2026-11-06
 
 ### Added
 - Standalone Qt Widgets media controller.
@@ -70,7 +70,7 @@ All notable changes to this project are documented in this file.
 - `--toggle` command for showing or hiding the controller.
 - Support for building and installing the standalone media controller with CMake.
 
-## [1.0.0] - 2026-10-05
+## [1.0.0](https://github.com/TomRiddle901/krunner-mpris-media-control/releases/tag/MPRISKrunnerMaster) - 2026-10-05
 
 ### Added
 
