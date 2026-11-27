@@ -895,8 +895,10 @@ void MediaController::toggleMute()
             qRound(boundedVolume * 100.0) == 100
                 ? 1.0
                 : boundedVolume;
+        qInfo() << "Volume salvato:" << m_previousVolume;
         setPlayerVolume(0.0);
     } else {
+        qInfo() << "Volume ripristinato:" << m_previousVolume;
         setPlayerVolume(m_previousVolume);
     }
 }
