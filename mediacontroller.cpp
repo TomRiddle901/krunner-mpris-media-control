@@ -338,6 +338,15 @@ MediaController::MediaController(QWidget *parent)
                 seekBy(-kSeekStepMicroseconds);
     });
 
+    // Avanza di cinque secondi.
+    auto *forwardShortcut = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Right), this);
+
+    forwardShortcut->setContext(Qt::WindowShortcut);
+
+    connect(forwardShortcut, &QShortcut::activated, this, [this]() {
+                seekBy(kSeekStepMicroseconds);
+            });
+
     // Nasconde il controller nella tray.
     auto *escapeShortcut =
         new QShortcut(QKeySequence(Qt::Key_Escape), this);
