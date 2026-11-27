@@ -84,6 +84,8 @@ When the controller window is active, the following shortcuts are available:
 | --- | --- |
 | `Ctrl + Q` | Quit the application |
 | `Ctrl + R` | Refresh players and metadata |
+| `Ctrl + +` | Increase selected player's volume by 5% |
+| `Ctrl + -` | Decrease selected player's volume by 5% |
 | `Space` | Play / pause |
 | `Shift + Left` | Rewind 5 seconds |
 | `Shift + Right` | Advance 5 seconds |
@@ -96,6 +98,9 @@ hidden in the system tray.
 
 `Ctrl + R` forces an immediate refresh; player and metadata information is also
 updated automatically every 500 ms.
+
+The volume shortcuts adjust the selected MPRIS player's volume, not the system
+volume, and keep it between 0% and 100%.
 
 The controller remains active in the system tray while its popup is hidden.
 

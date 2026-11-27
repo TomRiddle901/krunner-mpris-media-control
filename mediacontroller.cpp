@@ -294,6 +294,28 @@ MediaController::MediaController(QWidget *parent)
     connect(refreshShortcut, &QShortcut::activated,
             this, &MediaController::refreshCurrentPlayer);
 
+    // Aumenta il volume del 5%.
+    auto *volumeUpShortcut =
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Plus), this);
+
+    volumeUpShortcut->setContext(Qt::WindowShortcut);
+
+    connect(volumeUpShortcut, &QShortcut::activated,
+            this, [this]() {
+                adjustVolume(0.05);
+    });
+
+    // Diminuisce il volume del 5%.
+    auto *volumeDownShortcut =
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Minus), this);
+
+    volumeDownShortcut->setContext(Qt::WindowShortcut);
+
+    connect(volumeDownShortcut, &QShortcut::activated,
+            this, [this]() {
+                adjustVolume(-0.05);
+    });
+
     // Play / Pause con Spazio.
     auto *playPauseShortcut =
         new QShortcut(QKeySequence(Qt::Key_Space), this);
@@ -666,6 +688,52 @@ void MediaController::callPlayer(const QString &method)
                           QDBusConnection::sessionBus());
     if (player.isValid())
         player.call(method);
+}
+
+void MediaController::adjustVolume(double offset)
+{
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(service, kRootPath, kPlayerInterface,
+                          QDBusConnection::sessionBus());
+
+    if (!player.isValid()) {
+        qWarning() << "Impossibile raggiungere il lettore MPRIS:"
+                   << service;
+        return;
+    }
+
+    const QVariant currentVolume = player.property("Volume");
+
+    if (!currentVolume.isValid()) {
+        qWarning() << "Proprietà Volume non disponibile per:"
+                   << service;
+        return;
+    }
+
+    const double newVolume =
+        qBound(0.0, currentVolume.toDouble() + offset, 1.0);
+
+    QDBusInterface properties(
+        service,
+        kPropertiesPath,
+        kPropertiesInterface,
+        QDBusConnection::sessionBus());
+
+    const QDBusReply<void> reply =
+        properties.call(
+            QStringLiteral("Set"),
+            QString::fromLatin1(kPlayerInterface),
+            QStringLiteral("Volume"),
+            QVariant::fromValue(QDBusVariant(newVolume)));
+
+    if (!reply.isValid()) {
+        qWarning() << "Errore durante la modifica del volume:"
+                   << reply.error().message();
+    }
 }
 
 void MediaController::seekBy(qint64 offset)
