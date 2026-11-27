@@ -328,6 +328,15 @@ MediaController::MediaController(QWidget *parent)
                 adjustVolume(-0.05);
     });
 
+    // Attiva o disattiva il mute.
+    auto *muteShortcut =
+        new QShortcut(QKeySequence(Qt::Key_M), this);
+
+    muteShortcut->setContext(Qt::WindowShortcut);
+
+    connect(muteShortcut, &QShortcut::activated,
+            this, &MediaController::toggleMute);
+
     // Play / Pause con Spazio.
     auto *playPauseShortcut =
         new QShortcut(QKeySequence(Qt::Key_Space), this);
@@ -598,8 +607,13 @@ void MediaController::updatePlayerView()
         m_updatingVolume = true;
 
         if (volume.isValid()) {
-            const int volumePercent =
-                qRound(qBound(0.0, volume.toDouble(), 1.0) * 100.0);
+            const double currentVolume =
+                qBound(0.0, volume.toDouble(), 1.0);
+
+            if (currentVolume > 0.0)
+                m_previousVolume = currentVolume;
+
+            const int volumePercent = qRound(currentVolume * 100.0);
 
             m_volumeSlider->setValue(volumePercent);
             m_volumeSlider->setEnabled(true);
@@ -804,6 +818,9 @@ void MediaController::setPlayerVolume(double volume)
 
     volume = qBound(0.0, volume, 1.0);
 
+    if (volume > 0.0)
+        m_previousVolume = volume;
+
     QDBusInterface properties(
         service,
         kPropertiesPath,
@@ -820,6 +837,35 @@ void MediaController::setPlayerVolume(double volume)
     if (!reply.isValid()) {
         qWarning() << "Errore durante la modifica del volume:"
                    << reply.error().message();
+    }
+}
+
+void MediaController::toggleMute()
+{
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(
+        service, kRootPath, kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    if (!player.isValid())
+        return;
+
+    const QVariant currentVolume = player.property("Volume");
+
+    if (!currentVolume.isValid())
+        return;
+
+    const double volume = currentVolume.toDouble();
+
+    if (volume > 0.0) {
+        m_previousVolume = volume;
+        setPlayerVolume(0.0);
+    } else {
+        setPlayerVolume(m_previousVolume);
     }
 }
 

@@ -87,6 +87,7 @@ When the controller window is active, the following shortcuts are available:
 | `Ctrl + R` | Refresh players and metadata |
 | `Ctrl + Up` | Increase selected player's volume by 5% |
 | `Ctrl + Down` | Decrease selected player's volume by 5% |
+| `M` | Mute / restore selected player's previous volume |
 | `Ctrl + S` | Stop playback |
 | `Space` | Play / pause |
 | `Shift + Left` | Rewind 5 seconds |

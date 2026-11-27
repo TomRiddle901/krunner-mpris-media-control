@@ -38,6 +38,7 @@ private:
     void callPlayer(const QString &method);
     void adjustVolume(double offset);
     void setPlayerVolume(double volume);
+    void toggleMute();
     void seekBy(qint64 offset);
     void seekTo(int position);
 
@@ -71,6 +72,8 @@ private:
 
     bool m_updatingSlider = false;
     bool m_updatingVolume = false;
+
+    double m_previousVolume = 1.0;
 
     QString m_lastArtworkUrl;
 };
