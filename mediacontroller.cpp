@@ -469,9 +469,12 @@ MediaController::MediaController(QWidget *parent)
                 m_volumeLabel->setText(
                     QStringLiteral("%1%").arg(value));
 
-                if (!m_updatingVolume)
+                if (!m_updatingVolume && !m_volumeSlider->isSliderDown())
                     setPlayerVolume(value / 100.0);
             });
+    connect(m_volumeSlider, &QSlider::sliderReleased, this, [this]() {
+        setPlayerVolume(m_volumeSlider->value() / 100.0);
+    });
 
     m_refreshTimer = new QTimer(this);
     m_refreshTimer->setInterval(500);
@@ -579,22 +582,24 @@ void MediaController::updatePlayerView()
     const QString status = player.property("PlaybackStatus").toString();
     const QVariant volume = player.property("Volume");
 
-    m_updatingVolume = true;
+    if (!m_volumeSlider->isSliderDown()) {
+        m_updatingVolume = true;
 
-    if (volume.isValid()) {
-        const int volumePercent =
-            qRound(qBound(0.0, volume.toDouble(), 1.0) * 100.0);
+        if (volume.isValid()) {
+            const int volumePercent =
+                qRound(qBound(0.0, volume.toDouble(), 1.0) * 100.0);
 
-        m_volumeSlider->setValue(volumePercent);
-        m_volumeSlider->setEnabled(true);
-        m_volumeLabel->setText(
-            QStringLiteral("%1%").arg(volumePercent));
-    } else {
-        m_volumeSlider->setEnabled(false);
-        m_volumeLabel->setText(QStringLiteral("--"));
+            m_volumeSlider->setValue(volumePercent);
+            m_volumeSlider->setEnabled(true);
+            m_volumeLabel->setText(
+                QStringLiteral("%1%").arg(volumePercent));
+        } else {
+            m_volumeSlider->setEnabled(false);
+            m_volumeLabel->setText(QStringLiteral("--"));
+        }
+
+        m_updatingVolume = false;
     }
-
-    m_updatingVolume = false;
 
     const qint64 position = playerPosition(player);
     const qint64 duration = dbusInteger(data.value("mpris:length"));
