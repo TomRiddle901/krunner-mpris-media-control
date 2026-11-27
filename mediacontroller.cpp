@@ -611,7 +611,10 @@ void MediaController::updatePlayerView()
                 qBound(0.0, volume.toDouble(), 1.0);
 
             if (currentVolume > 0.0)
-                m_previousVolume = currentVolume;
+                m_previousVolume =
+                    qRound(currentVolume * 100.0) == 100
+                        ? 1.0
+                        : currentVolume;
 
             const int volumePercent = qRound(currentVolume * 100.0);
 
@@ -862,7 +865,11 @@ void MediaController::toggleMute()
     const double volume = currentVolume.toDouble();
 
     if (volume > 0.0) {
-        m_previousVolume = volume;
+        const double boundedVolume = qBound(0.0, volume, 1.0);
+        m_previousVolume =
+            qRound(boundedVolume * 100.0) == 100
+                ? 1.0
+                : boundedVolume;
         setPlayerVolume(0.0);
     } else {
         setPlayerVolume(m_previousVolume);
