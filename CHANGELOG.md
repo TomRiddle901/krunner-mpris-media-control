@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `Ctrl+S` shortcut to stop playback; MPRIS command errors are logged when a
+  player cannot execute the requested command.
+- `Ctrl+Plus` and `Ctrl+Minus` shortcuts to adjust the selected player's
+  volume in 5% increments, bounded between 0% and 100%.
+- A per-player volume slider and percentage label.
+
+### Changed
+
+- Volume slider changes are sent to the player when dragging ends, while the
+  label updates immediately and periodic refreshes do not move the slider
+  during a drag.
+
 ## [2.1.1] - 2026-11-13
 
 ### Added
