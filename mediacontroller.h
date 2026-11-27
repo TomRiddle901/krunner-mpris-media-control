@@ -37,6 +37,7 @@ private:
 
     void callPlayer(const QString &method);
     void adjustVolume(double offset);
+    void setPlayerVolume(double volume);
     void seekBy(qint64 offset);
     void seekTo(int position);
 
@@ -56,8 +57,10 @@ private:
     QLabel *m_technicalLabel = nullptr;
     QLabel *m_artworkLabel = nullptr;
     QLabel *m_timeLabel = nullptr;
+    QLabel *m_volumeLabel = nullptr;
 
     QSlider *m_positionSlider = nullptr;
+    QSlider *m_volumeSlider = nullptr;
 
     QPushButton *m_previousButton = nullptr;
     QPushButton *m_playPauseButton = nullptr;
@@ -67,6 +70,7 @@ private:
     QTimer *m_refreshTimer = nullptr;
 
     bool m_updatingSlider = false;
+    bool m_updatingVolume = false;
 
     QString m_lastArtworkUrl;
 };

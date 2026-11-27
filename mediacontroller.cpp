@@ -396,6 +396,8 @@ MediaController::MediaController(QWidget *parent)
     m_artworkLabel = new QLabel(central);
     m_timeLabel = new QLabel(central);
     m_positionSlider = new QSlider(Qt::Horizontal, central);
+    m_volumeSlider = new QSlider(Qt::Horizontal, central);
+    m_volumeLabel = new QLabel(central);
     m_previousButton = new QPushButton(QStringLiteral("Previous"), central);
     m_playPauseButton = new QPushButton(QStringLiteral("Play"), central);
     m_nextButton = new QPushButton(QStringLiteral("Next"), central);
@@ -416,6 +418,12 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel->setWordWrap(true);
     m_technicalLabel->setStyleSheet(QStringLiteral("color: palette(mid);"));
     m_positionSlider->setRange(0, 1000);
+    m_volumeSlider->setRange(0, 100);
+    m_volumeSlider->setValue(100);
+    m_volumeSlider->setMaximumWidth(250);
+    m_volumeLabel->setMinimumWidth(45);
+    m_volumeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_volumeLabel->setText(QStringLiteral("100%"));
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
@@ -437,6 +445,11 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(contentLayout);
     mainLayout->addWidget(m_positionSlider);
     mainLayout->addWidget(m_timeLabel);
+    auto *volumeLayout = new QHBoxLayout;
+    volumeLayout->addWidget(new QLabel(QStringLiteral("Volume"), central));
+    volumeLayout->addWidget(m_volumeSlider, 1);
+    volumeLayout->addWidget(m_volumeLabel);
+    mainLayout->addLayout(volumeLayout);
     mainLayout->addLayout(buttons);
     setCentralWidget(central);
 
@@ -451,6 +464,14 @@ MediaController::MediaController(QWidget *parent)
     connect(m_positionSlider, &QSlider::sliderReleased, this, [this]() {
         seekTo(m_positionSlider->value());
     });
+    connect(m_volumeSlider, &QSlider::valueChanged,
+            this, [this](int value) {
+                m_volumeLabel->setText(
+                    QStringLiteral("%1%").arg(value));
+
+                if (!m_updatingVolume)
+                    setPlayerVolume(value / 100.0);
+            });
 
     m_refreshTimer = new QTimer(this);
     m_refreshTimer->setInterval(500);
@@ -541,6 +562,11 @@ void MediaController::updatePlayerView()
         m_artworkLabel->setPixmap({});
         m_artworkLabel->setText(QStringLiteral("No artwork"));
         m_timeLabel->clear();
+        m_updatingVolume = true;
+        m_volumeSlider->setValue(0);
+        m_volumeSlider->setEnabled(false);
+        m_volumeLabel->setText(QStringLiteral("--"));
+        m_updatingVolume = false;
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
@@ -551,6 +577,25 @@ void MediaController::updatePlayerView()
                           QDBusConnection::sessionBus());
     const QVariantMap data = metadata(player);
     const QString status = player.property("PlaybackStatus").toString();
+    const QVariant volume = player.property("Volume");
+
+    m_updatingVolume = true;
+
+    if (volume.isValid()) {
+        const int volumePercent =
+            qRound(qBound(0.0, volume.toDouble(), 1.0) * 100.0);
+
+        m_volumeSlider->setValue(volumePercent);
+        m_volumeSlider->setEnabled(true);
+        m_volumeLabel->setText(
+            QStringLiteral("%1%").arg(volumePercent));
+    } else {
+        m_volumeSlider->setEnabled(false);
+        m_volumeLabel->setText(QStringLiteral("--"));
+    }
+
+    m_updatingVolume = false;
+
     const qint64 position = playerPosition(player);
     const qint64 duration = dbusInteger(data.value("mpris:length"));
     QString artist = firstString(data.value("xesam:artist"));
@@ -717,6 +762,18 @@ void MediaController::adjustVolume(double offset)
     const double newVolume =
         qBound(0.0, currentVolume.toDouble() + offset, 1.0);
 
+    setPlayerVolume(currentVolume.toDouble() + offset);
+}
+
+void MediaController::setPlayerVolume(double volume)
+{
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    volume = qBound(0.0, volume, 1.0);
+
     QDBusInterface properties(
         service,
         kPropertiesPath,
@@ -728,7 +785,7 @@ void MediaController::adjustVolume(double offset)
             QStringLiteral("Set"),
             QString::fromLatin1(kPlayerInterface),
             QStringLiteral("Volume"),
-            QVariant::fromValue(QDBusVariant(newVolume)));
+            QVariant::fromValue(QDBusVariant(volume)));
 
     if (!reply.isValid()) {
         qWarning() << "Errore durante la modifica del volume:"
