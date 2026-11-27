@@ -41,6 +41,7 @@ constexpr auto kRootPath = "/org/mpris/MediaPlayer2";
 constexpr auto kPlayerInterface = "org.mpris.MediaPlayer2.Player";
 constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 constexpr auto kPropertiesPath = "/org/mpris/MediaPlayer2";
+constexpr qint64 kSeekStepMicroseconds = 5'000'000;
 
 QVariant unwrapDbusValue(const QVariant &value)
 {
@@ -324,6 +325,17 @@ MediaController::MediaController(QWidget *parent)
     connect(previousShortcut, &QShortcut::activated,
             this, [this]() {
                 callPlayer(QStringLiteral("Previous"));
+    });
+
+    // Riavvolge di cinque secondi.
+    auto *rewindShortcut =
+        new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Left), this);
+
+    rewindShortcut->setContext(Qt::WindowShortcut);
+
+    connect(rewindShortcut, &QShortcut::activated,
+            this, [this]() {
+                seekBy(-kSeekStepMicroseconds);
     });
 
     // Nasconde il controller nella tray.
@@ -645,6 +657,31 @@ void MediaController::callPlayer(const QString &method)
                           QDBusConnection::sessionBus());
     if (player.isValid())
         player.call(method);
+}
+
+void MediaController::seekBy(qint64 offset)
+{
+    const QString service = currentService();
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(service, kRootPath, kPlayerInterface,
+                          QDBusConnection::sessionBus());
+    if (!player.isValid()) {
+        qWarning() << "Impossibile raggiungere il lettore MPRIS:" << service;
+        return;
+    }
+
+    if (!player.property("CanSeek").toBool()) {
+        qInfo() << "Il lettore MPRIS non supporta la ricerca:" << service;
+        return;
+    }
+
+    const QDBusReply<void> reply =
+        player.call(QStringLiteral("Seek"), offset);
+    if (!reply.isValid())
+        qWarning() << "Errore durante la ricerca MPRIS:"
+                   << reply.error().message();
 }
 
 void MediaController::seekTo(int position)

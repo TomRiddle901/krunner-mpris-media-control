@@ -85,6 +85,7 @@ When the controller window is active, the following shortcuts are available:
 | `Ctrl + Q` | Quit the application |
 | `Ctrl + R` | Refresh players and metadata |
 | `Space` | Play / pause |
+| `Shift + Left` | Rewind 5 seconds |
 | `Ctrl + Right` | Next track |
 | `Ctrl + Left` | Previous track |
 | `Esc` | Hide the controller |

@@ -36,6 +36,7 @@ private:
     void updatePlayerView();
 
     void callPlayer(const QString &method);
+    void seekBy(qint64 offset);
     void seekTo(int position);
 
     QString currentService() const;
