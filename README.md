@@ -92,6 +92,8 @@ When the controller window is active, the following shortcuts are available:
 | `Space` | Play / pause |
 | `Shift + Left` | Rewind 5 seconds |
 | `Shift + Right` | Advance 5 seconds |
+| `Ctrl + Shift + Left` | Rewind 30 seconds |
+| `Ctrl + Shift + Right` | Advance 30 seconds |
 | `Ctrl + Right` | Next track |
 | `Ctrl + Left` | Previous track |
 | `Esc` | Hide the controller |

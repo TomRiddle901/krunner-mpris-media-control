@@ -43,6 +43,7 @@ constexpr auto kPlayerInterface = "org.mpris.MediaPlayer2.Player";
 constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 constexpr auto kPropertiesPath = "/org/mpris/MediaPlayer2";
 constexpr qint64 kSeekStepMicroseconds = 5'000'000;
+constexpr qint64 kLongSeekStepMicroseconds = 30'000'000;
 
 QVariant unwrapDbusValue(const QVariant &value)
 {
@@ -389,6 +390,30 @@ MediaController::MediaController(QWidget *parent)
     connect(forwardShortcut, &QShortcut::activated, this, [this]() {
                 seekBy(kSeekStepMicroseconds);
             });
+
+    // Salta indietro di trenta secondi.
+    auto *longRewindShortcut =
+        new QShortcut(
+            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Left), this);
+
+    longRewindShortcut->setContext(Qt::WindowShortcut);
+
+    connect(longRewindShortcut, &QShortcut::activated,
+            this, [this]() {
+                seekBy(-kLongSeekStepMicroseconds);
+    });
+
+    // Salta avanti di trenta secondi.
+    auto *longForwardShortcut =
+        new QShortcut(
+            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Right), this);
+
+    longForwardShortcut->setContext(Qt::WindowShortcut);
+
+    connect(longForwardShortcut, &QShortcut::activated,
+            this, [this]() {
+                seekBy(kLongSeekStepMicroseconds);
+    });
 
     // Nasconde il controller nella tray.
     auto *escapeShortcut =
