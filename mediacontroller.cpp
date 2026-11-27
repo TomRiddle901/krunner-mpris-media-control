@@ -866,6 +866,16 @@ void MediaController::setPlayerVolume(double volume)
         qWarning() << "Errore durante la modifica del volume:"
                    << reply.error().message();
     }
+
+    QDBusInterface player(
+        service,
+        kRootPath,
+        kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    qInfo() << "Volume richiesto:" << volume
+            << "| Volume letto dal player:"
+            << player.property("Volume").toDouble();
 }
 
 void MediaController::toggleMute()
