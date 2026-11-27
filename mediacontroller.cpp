@@ -635,12 +635,6 @@ void MediaController::updatePlayerView()
             const double currentVolume =
                 qBound(0.0, volume.toDouble(), 1.0);
 
-            if (currentVolume > 0.0)
-                m_previousVolume =
-                    qRound(currentVolume * 100.0) == 100
-                        ? 1.0
-                        : currentVolume;
-
             const int volumePercent = qRound(currentVolume * 100.0);
 
             m_volumeSlider->setValue(volumePercent);
@@ -867,15 +861,6 @@ void MediaController::setPlayerVolume(double volume)
                    << reply.error().message();
     }
 
-    QDBusInterface player(
-        service,
-        kRootPath,
-        kPlayerInterface,
-        QDBusConnection::sessionBus());
-
-    qInfo() << "Volume richiesto:" << volume
-            << "| Volume letto dal player:"
-            << player.property("Volume").toDouble();
 }
 
 void MediaController::toggleMute()
@@ -900,15 +885,12 @@ void MediaController::toggleMute()
     const double volume = currentVolume.toDouble();
 
     if (volume > 0.0) {
-        const double boundedVolume = qBound(0.0, volume, 1.0);
-        m_previousVolume =
-            qRound(boundedVolume * 100.0) == 100
-                ? 1.0
-                : boundedVolume;
-        qInfo() << "Volume salvato:" << m_previousVolume;
+        const double sliderVolume = m_volumeSlider->value() / 100.0;
+        m_previousVolume = sliderVolume > 0.0
+            ? sliderVolume
+            : qBound(0.0, volume, 1.0);
         setPlayerVolume(0.0);
     } else {
-        qInfo() << "Volume ripristinato:" << m_previousVolume;
         setPlayerVolume(m_previousVolume);
     }
 }
