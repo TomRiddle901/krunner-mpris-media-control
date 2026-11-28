@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.1.4] - 2026-11-28
+
 ## [2.1.3] - 2026-11-28
 
 ### Added
