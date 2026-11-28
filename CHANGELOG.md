@@ -12,10 +12,17 @@ All notable changes to this project are documented in this file.
 - `Ctrl+Shift+Left` and `Ctrl+Shift+Right` shortcuts to seek backward or
   forward by 30 seconds.
 
+### Changed
+
+- Clicking the progress track now seeks directly to the selected position,
+  while periodic updates leave the slider untouched during a drag.
+
 ### Fixed
 
 - Treat player volume values of 0.99 or higher as 100% to handle players that
   report a slightly reduced value after receiving a maximum-volume request.
+- Disable seeking when the player does not support it, and report invalid
+  MPRIS track IDs and `SetPosition` errors.
 
 ## [2.1.2] - 2026-11-27
 
