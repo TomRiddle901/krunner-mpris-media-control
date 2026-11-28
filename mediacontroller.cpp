@@ -590,6 +590,13 @@ MediaController::MediaController(QWidget *parent)
     m_volumeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     m_volumeLabel->setText(QStringLiteral("100%"));
 
+    m_previousButton->setCursor(Qt::PointingHandCursor);
+    m_playPauseButton->setCursor(Qt::PointingHandCursor);
+    m_nextButton->setCursor(Qt::PointingHandCursor);
+    m_positionSlider->setCursor(Qt::PointingHandCursor);
+    m_volumeSlider->setCursor(Qt::PointingHandCursor);
+    m_playerSelector->setCursor(Qt::PointingHandCursor);
+
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
     buttons->addWidget(m_previousButton);
@@ -759,6 +766,8 @@ void MediaController::refreshPlayers()
         "outline: none;"
         "}").arg(multiplePlayers ? 24 : 0));
     m_playerSelector->setEnabled(multiplePlayers);
+    m_playerSelector->setCursor(
+        multiplePlayers ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
 void MediaController::refreshCurrentPlayer()
