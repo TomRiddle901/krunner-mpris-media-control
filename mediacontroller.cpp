@@ -987,16 +987,20 @@ void MediaController::seekTo(int position)
     const QVariant trackId =
         unwrapDbusValue(data.value("mpris:trackid"));
 
-    const QDBusObjectPath path =
+    const QString trackPath =
         trackId.canConvert<QDBusObjectPath>()
-            ? trackId.value<QDBusObjectPath>()
-            : QDBusObjectPath(trackId.toString());
+            ? trackId.value<QDBusObjectPath>().path()
+            : trackId.toString();
 
-    if (!path.isValid()) {
+    static const QRegularExpression objectPathPattern(
+        QStringLiteral("^/(?:[A-Za-z0-9_]+(?:/[A-Za-z0-9_]+)*)?$"));
+
+    if (!objectPathPattern.match(trackPath).hasMatch()) {
         qWarning() << "Track ID MPRIS non valido:" << trackId;
         return;
     }
 
+    const QDBusObjectPath path(trackPath);
     const int boundedPosition = qBound(0, position, 1000);
 
     const qint64 targetPosition =
