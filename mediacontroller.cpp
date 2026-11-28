@@ -701,6 +701,16 @@ void MediaController::refreshPlayers()
     const QString selected = currentService();
     const QStringList services = mprisServices();
 
+    QStringList currentItems;
+    for (int i = 0; i < m_playerSelector->count(); ++i)
+        currentItems.append(m_playerSelector->itemData(i).toString());
+
+    const bool multiplePlayers = services.size() > 1;
+    if (services == currentItems &&
+        m_playerSelector->isEnabled() == multiplePlayers) {
+        return;
+    }
+
     m_playerSelector->blockSignals(true);
     m_playerSelector->clear();
 
@@ -724,7 +734,6 @@ void MediaController::refreshPlayers()
 
     m_playerSelector->blockSignals(false);
 
-    const bool multiplePlayers = m_playerSelector->count() > 1;
     m_playerSelector->setStyleSheet(QStringLiteral(
         "QComboBox {"
         "background: rgba(128, 128, 128, 0.15);"
