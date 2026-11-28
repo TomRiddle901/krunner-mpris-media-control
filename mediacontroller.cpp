@@ -1,6 +1,7 @@
 #include "mediacontroller.h"
 
 #include <QApplication>
+#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -596,6 +597,7 @@ MediaController::MediaController(QWidget *parent)
     m_positionSlider->setCursor(Qt::PointingHandCursor);
     m_volumeSlider->setCursor(Qt::PointingHandCursor);
     m_playerSelector->setCursor(Qt::PointingHandCursor);
+    m_playerSelector->view()->setCursor(Qt::PointingHandCursor);
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
