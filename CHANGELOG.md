@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.1.3] - 2026-11-28
+
+### Added
+
+- `M` shortcut to mute and restore the selected player's previous volume.
+- `Ctrl+Shift+Left` and `Ctrl+Shift+Right` shortcuts to seek backward or
+  forward by 30 seconds.
+
+### Fixed
+
+- Treat player volume values of 0.99 or higher as 100% to handle players that
+  report a slightly reduced value after receiving a maximum-volume request.
+
 ## [2.1.2] - 2026-11-27
 
 ### Added

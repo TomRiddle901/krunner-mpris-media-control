@@ -106,6 +106,9 @@ updated automatically every 500 ms.
 
 The volume shortcuts adjust the selected MPRIS player's volume, not the system
 volume, and keep it between 0% and 100%.
+Volume values reported as 99% or higher are treated and displayed as 100% to
+account for players that report a value slightly below maximum after a
+maximum-volume request.
 
 The controller remains active in the system tray while its popup is hidden.
 
