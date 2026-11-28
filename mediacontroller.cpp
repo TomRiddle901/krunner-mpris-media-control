@@ -28,6 +28,7 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QShortcut>
+#include <QSize>
 #include <QSlider>
 #include <QStyle>
 #include <QStyleOptionSlider>
@@ -512,9 +513,40 @@ MediaController::MediaController(QWidget *parent)
     m_positionSlider = new ClickableSeekSlider(Qt::Horizontal, central);
     m_volumeSlider = new QSlider(Qt::Horizontal, central);
     m_volumeLabel = new QLabel(central);
-    m_previousButton = new QPushButton(QStringLiteral("Previous"), central);
-    m_playPauseButton = new QPushButton(QStringLiteral("Play"), central);
-    m_nextButton = new QPushButton(QStringLiteral("Next"), central);
+    m_previousButton = new QPushButton(central);
+    m_playPauseButton = new QPushButton(central);
+    m_nextButton = new QPushButton(central);
+
+    m_previousButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
+    m_playPauseButton->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
+    m_nextButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipForward));
+    m_previousButton->setIconSize(QSize(24, 24));
+    m_playPauseButton->setIconSize(QSize(32, 32));
+    m_nextButton->setIconSize(QSize(24, 24));
+
+    const QString buttonStyle = QStringLiteral(
+        "QPushButton { background: transparent; border-radius: 20px; "
+        "min-width: 40px; min-height: 40px; }"
+        "QPushButton:hover { background: rgba(128, 128, 128, 0.15); }"
+        "QPushButton:pressed { background: rgba(128, 128, 128, 0.3); }");
+    m_previousButton->setStyleSheet(buttonStyle);
+    m_playPauseButton->setStyleSheet(buttonStyle);
+    m_nextButton->setStyleSheet(buttonStyle);
+
+    const QString sliderStyle = QStringLiteral(
+        "QSlider::groove:horizontal {"
+        "border: none; height: 6px; background: rgba(128, 128, 128, 0.3); "
+        "border-radius: 3px;"
+        "}"
+        "QSlider::sub-page:horizontal {"
+        "background: palette(highlight); border-radius: 3px;"
+        "}"
+        "QSlider::handle:horizontal {"
+        "background: palette(text); width: 14px; margin: -4px 0; "
+        "border-radius: 7px;"
+        "}");
+    m_positionSlider->setStyleSheet(sliderStyle);
+    m_volumeSlider->setStyleSheet(sliderStyle);
 
     m_titleLabel->setAlignment(Qt::AlignCenter);
     m_artistLabel->setAlignment(Qt::AlignCenter);
@@ -552,6 +584,7 @@ MediaController::MediaController(QWidget *parent)
     detailsLayout->addWidget(m_technicalLabel);
 
     auto *contentLayout = new QHBoxLayout;
+    contentLayout->setSpacing(20);
     contentLayout->addWidget(m_artworkLabel);
     contentLayout->addLayout(detailsLayout, 1);
 
@@ -560,7 +593,10 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addWidget(m_positionSlider);
     mainLayout->addWidget(m_timeLabel);
     auto *volumeLayout = new QHBoxLayout;
-    volumeLayout->addWidget(new QLabel(QStringLiteral("Volume"), central));
+    auto *volumeIconLabel = new QLabel(central);
+    volumeIconLabel->setPixmap(
+        style()->standardIcon(QStyle::SP_MediaVolume).pixmap(18, 18));
+    volumeLayout->addWidget(volumeIconLabel);
     volumeLayout->addWidget(m_volumeSlider, 1);
     volumeLayout->addWidget(m_volumeLabel);
     mainLayout->addLayout(volumeLayout);
@@ -779,9 +815,10 @@ void MediaController::updatePlayerView()
         m_artistLabel->setText(artist.isEmpty() ? album : artist);
     m_technicalLabel->setText(technicalMetadata(data));
     updateArtwork(data);
-    m_playPauseButton->setText(status == QStringLiteral("Playing")
-                                    ? QStringLiteral("Pause")
-                                    : QStringLiteral("Play"));
+    m_playPauseButton->setIcon(style()->standardIcon(
+        status == QStringLiteral("Playing")
+            ? QStyle::SP_MediaPause
+            : QStyle::SP_MediaPlay));
     m_playPauseButton->setEnabled(true);
     m_previousButton->setEnabled(true);
     m_nextButton->setEnabled(true);
