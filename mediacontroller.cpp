@@ -13,6 +13,8 @@
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
+#include <QColor>
+#include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QHash>
 #include <QImage>
@@ -497,9 +499,17 @@ MediaController::MediaController(QWidget *parent)
 
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_QuitOnClose, false);
-    resize(620, 380);
+    setAttribute(Qt::WA_TranslucentBackground);
+    resize(620, 400);
 
     auto *central = new QWidget(this);
+    central->setObjectName(QStringLiteral("CentralWidget"));
+    central->setStyleSheet(QStringLiteral(
+        "#CentralWidget {"
+        "background-color: palette(window);"
+        "border-radius: 16px;"
+        "border: 1px solid rgba(128, 128, 128, 0.2);"
+        "}"));
     auto *mainLayout = new QVBoxLayout(central);
     mainLayout->setContentsMargins(24, 20, 24, 20);
     mainLayout->setSpacing(12);
@@ -548,21 +558,34 @@ MediaController::MediaController(QWidget *parent)
     m_positionSlider->setStyleSheet(sliderStyle);
     m_volumeSlider->setStyleSheet(sliderStyle);
 
-    m_titleLabel->setAlignment(Qt::AlignCenter);
-    m_artistLabel->setAlignment(Qt::AlignCenter);
-    m_technicalLabel->setAlignment(Qt::AlignCenter);
+    m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
+    m_titleLabel->setStyleSheet(
+        QStringLiteral("font-size: 24px; font-weight: 800;"));
+    m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    m_artistLabel->setStyleSheet(QStringLiteral(
+        "font-size: 15px; color: palette(text); font-weight: 500;"));
+    m_artistLabel->setWordWrap(true);
+    m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    m_technicalLabel->setStyleSheet(
+        QStringLiteral("font-size: 11px; color: palette(mid);"));
+    m_playerSelector->setStyleSheet(QStringLiteral(
+        "QComboBox { border: none; background: transparent; "
+        "font-weight: 600; color: palette(mid); }"
+        "QComboBox::drop-down { border: none; }"));
     m_artworkLabel->setFixedSize(180, 180);
     m_artworkLabel->setAlignment(Qt::AlignCenter);
-    m_artworkLabel->setStyleSheet(
-        QStringLiteral("background: palette(alternate-base); border-radius: 8px;"));
+    m_artworkLabel->setStyleSheet(QStringLiteral(
+        "background: rgba(128, 128, 128, 0.1); border-radius: 12px;"));
+    auto *shadow = new QGraphicsDropShadowEffect(this);
+    shadow->setBlurRadius(25);
+    shadow->setColor(QColor(0, 0, 0, 90));
+    shadow->setOffset(0, 8);
+    m_artworkLabel->setGraphicsEffect(shadow);
     m_playerSelector->setIconSize(QSize(20, 20));
     m_playerSelector->setMaximumWidth(240);
-    m_timeLabel->setAlignment(Qt::AlignCenter);
-    m_titleLabel->setStyleSheet(QStringLiteral("font-size: 18px; font-weight: 600;"));
-    m_artistLabel->setStyleSheet(
-        QStringLiteral("color: palette(text);"));
-    m_artistLabel->setWordWrap(true);
-    m_technicalLabel->setStyleSheet(QStringLiteral("color: palette(mid);"));
+    m_timeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_timeLabel->setStyleSheet(QStringLiteral(
+        "font-size: 12px; font-family: monospace; color: palette(mid);"));
     m_positionSlider->setRange(0, 1000);
     m_volumeSlider->setRange(0, 100);
     m_volumeSlider->setValue(100);
@@ -579,23 +602,32 @@ MediaController::MediaController(QWidget *parent)
     buttons->addStretch();
 
     auto *detailsLayout = new QVBoxLayout;
+    detailsLayout->setAlignment(Qt::AlignVCenter);
+    detailsLayout->setSpacing(4);
     detailsLayout->addWidget(m_titleLabel);
     detailsLayout->addWidget(m_artistLabel);
     detailsLayout->addWidget(m_technicalLabel);
 
     auto *contentLayout = new QHBoxLayout;
-    contentLayout->setSpacing(20);
+    contentLayout->setSpacing(24);
     contentLayout->addWidget(m_artworkLabel);
     contentLayout->addLayout(detailsLayout, 1);
 
-    mainLayout->addWidget(m_playerSelector, 0, Qt::AlignLeft);
+    auto *timeAndSliderLayout = new QVBoxLayout;
+    timeAndSliderLayout->setSpacing(2);
+    timeAndSliderLayout->addWidget(m_timeLabel);
+    timeAndSliderLayout->addWidget(m_positionSlider);
+
+    mainLayout->addWidget(m_playerSelector, 0, Qt::AlignHCenter);
+    mainLayout->addSpacing(10);
     mainLayout->addLayout(contentLayout);
-    mainLayout->addWidget(m_positionSlider);
-    mainLayout->addWidget(m_timeLabel);
+    mainLayout->addSpacing(20);
+    mainLayout->addLayout(timeAndSliderLayout);
+    mainLayout->addSpacing(10);
     auto *volumeLayout = new QHBoxLayout;
     auto *volumeIconLabel = new QLabel(central);
     volumeIconLabel->setPixmap(
-        style()->standardIcon(QStyle::SP_MediaVolume).pixmap(18, 18));
+        style()->standardIcon(QStyle::SP_MediaVolume).pixmap(16, 16));
     volumeLayout->addWidget(volumeIconLabel);
     volumeLayout->addWidget(m_volumeSlider, 1);
     volumeLayout->addWidget(m_volumeLabel);
