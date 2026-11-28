@@ -22,12 +22,15 @@
 #include <QKeySequence>
 #include <QLabel>
 #include <QMenu>
+#include <QMouseEvent>
 #include <QPixmap>
 #include <QPushButton>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QShortcut>
 #include <QSlider>
+#include <QStyle>
+#include <QStyleOptionSlider>
 #include <QSystemTrayIcon>
 #include <QTimer>
 #include <QStringList>
@@ -37,6 +40,71 @@
 #include <QDebug>
 
 namespace {
+
+class ClickableSeekSlider : public QSlider
+{
+public:
+    explicit ClickableSeekSlider(Qt::Orientation orientation,
+                                 QWidget *parent = nullptr)
+        : QSlider(orientation, parent)
+    {
+    }
+
+protected:
+    void mousePressEvent(QMouseEvent *event) override
+    {
+        if (event->button() == Qt::LeftButton) {
+            QStyleOptionSlider option;
+            initStyleOption(&option);
+
+            const QRect groove = style()->subControlRect(
+                QStyle::CC_Slider,
+                &option,
+                QStyle::SC_SliderGroove,
+                this);
+
+            const QRect handle = style()->subControlRect(
+                QStyle::CC_Slider,
+                &option,
+                QStyle::SC_SliderHandle,
+                this);
+
+            // Se clicchiamo fuori dal cursore, saltiamo direttamente.
+            if (!handle.contains(event->position().toPoint())) {
+                const int sliderMin = groove.left();
+                const int sliderMax =
+                    groove.right() - handle.width() + 1;
+
+                const int clickPosition =
+                    event->position().toPoint().x()
+                    - handle.width() / 2
+                    - sliderMin;
+
+                const int span = sliderMax - sliderMin;
+
+                if (span > 0) {
+                    const int target = QStyle::sliderValueFromPosition(
+                        minimum(),
+                        maximum(),
+                        clickPosition,
+                        span,
+                        option.upsideDown);
+
+                    setSliderDown(true);
+                    setSliderPosition(target);
+                    setValue(target);
+                    setSliderDown(false);
+
+                    event->accept();
+                    return;
+                }
+            }
+        }
+
+        // Mantiene il comportamento normale quando trasciniamo il cursore.
+        QSlider::mousePressEvent(event);
+    }
+};
 
 constexpr auto kRootPath = "/org/mpris/MediaPlayer2";
 constexpr auto kPlayerInterface = "org.mpris.MediaPlayer2.Player";
@@ -441,7 +509,7 @@ MediaController::MediaController(QWidget *parent)
     m_technicalLabel = new QLabel(central);
     m_artworkLabel = new QLabel(central);
     m_timeLabel = new QLabel(central);
-    m_positionSlider = new QSlider(Qt::Horizontal, central);
+    m_positionSlider = new ClickableSeekSlider(Qt::Horizontal, central);
     m_volumeSlider = new QSlider(Qt::Horizontal, central);
     m_volumeLabel = new QLabel(central);
     m_previousButton = new QPushButton(QStringLiteral("Previous"), central);
