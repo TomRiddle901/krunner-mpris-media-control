@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ## [2.1.4] - 2026-11-28
 
+### Changed
+
+- Style the player selector as a theme-aware pill and enable its dropdown only
+  when multiple players are available.
+
 ## [2.1.3] - 2026-11-28
 
 ### Added

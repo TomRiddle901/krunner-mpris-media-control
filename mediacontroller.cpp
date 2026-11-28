@@ -568,18 +568,6 @@ MediaController::MediaController(QWidget *parent)
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     m_technicalLabel->setStyleSheet(
         QStringLiteral("font-size: 11px; color: palette(mid);"));
-    m_playerSelector->setStyleSheet(QStringLiteral(
-        "QComboBox {"
-        "background: rgba(128, 128, 128, 0.15);"
-        "border-radius: 14px;"
-        "padding: 4px 16px;"
-        "font-weight: 600;"
-        "color: palette(text);"
-        "}"
-        "QComboBox::drop-down {"
-        "border: none;"
-        "width: 0px;"
-        "}"));
     m_artworkLabel->setFixedSize(130, 130);
     m_artworkLabel->setAlignment(Qt::AlignCenter);
     m_artworkLabel->setStyleSheet(QStringLiteral(
@@ -735,6 +723,33 @@ void MediaController::refreshPlayers()
     if (selectedIndex >= 0) m_playerSelector->setCurrentIndex(selectedIndex);
 
     m_playerSelector->blockSignals(false);
+
+    const bool multiplePlayers = m_playerSelector->count() > 1;
+    m_playerSelector->setStyleSheet(QStringLiteral(
+        "QComboBox {"
+        "background: rgba(128, 128, 128, 0.15);"
+        "border-radius: 14px;"
+        "padding: 4px 16px;"
+        "font-weight: 600;"
+        "color: palette(text);"
+        "}"
+        "QComboBox:disabled {"
+        "color: palette(text);"
+        "}"
+        "QComboBox::drop-down {"
+        "border: none;"
+        "width: %1px;"
+        "}"
+        "QComboBox QAbstractItemView {"
+        "background-color: palette(base);"
+        "color: palette(text);"
+        "border: 1px solid rgba(128, 128, 128, 0.3);"
+        "border-radius: 8px;"
+        "selection-background-color: palette(highlight);"
+        "selection-color: palette(highlighted-text);"
+        "outline: none;"
+        "}").arg(multiplePlayers ? 24 : 0));
+    m_playerSelector->setEnabled(multiplePlayers);
 }
 
 void MediaController::refreshCurrentPlayer()
