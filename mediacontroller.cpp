@@ -654,6 +654,41 @@ void MediaController::updatePlayerView()
 
     const qint64 position = playerPosition(player);
     const qint64 duration = dbusInteger(data.value("mpris:length"));
+
+    // Aggiorna il tempo e la barra di avanzamento.
+    if (duration > 0) {
+        const qint64 boundedPosition =
+            qBound<qint64>(0, position, duration);
+
+        m_timeLabel->setText(
+            formatTime(boundedPosition) +
+            QStringLiteral(" / ") +
+            formatTime(duration));
+
+        // Non modificare la barra mentre l'utente la trascina.
+        if (!m_positionSlider->isSliderDown()) {
+            const int sliderPosition = qRound(
+                static_cast<double>(boundedPosition) * 1000.0 /
+                static_cast<double>(duration));
+
+            m_updatingSlider = true;
+            m_positionSlider->setValue(sliderPosition);
+            m_updatingSlider = false;
+        }
+
+        m_positionSlider->setEnabled(
+            player.property("CanSeek").toBool());
+    } else {
+        m_timeLabel->setText(QStringLiteral("--:-- / --:--"));
+        m_positionSlider->setEnabled(false);
+
+        if (!m_positionSlider->isSliderDown()) {
+            m_updatingSlider = true;
+            m_positionSlider->setValue(0);
+            m_updatingSlider = false;
+        }
+    }
+
     QString artist = firstString(data.value("xesam:artist"));
     QString album = firstString(data.value("xesam:album"));
 
@@ -679,13 +714,6 @@ void MediaController::updatePlayerView()
     m_playPauseButton->setText(status == QStringLiteral("Playing")
                                     ? QStringLiteral("Pause")
                                     : QStringLiteral("Play"));
-    m_timeLabel->setText(formatTime(position) + QStringLiteral(" / ")
-                         + formatTime(duration));
-    m_updatingSlider = true;
-    m_positionSlider->setValue(duration > 0
-                                    ? static_cast<int>(position * 1000 / duration)
-                                    : 0);
-    m_updatingSlider = false;
     m_playPauseButton->setEnabled(true);
     m_previousButton->setEnabled(true);
     m_nextButton->setEnabled(true);
@@ -928,21 +956,62 @@ void MediaController::seekTo(int position)
     if (m_updatingSlider)
         return;
 
-    QDBusInterface player(currentService(), kRootPath, kPlayerInterface,
-                          QDBusConnection::sessionBus());
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(
+        service,
+        kRootPath,
+        kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    if (!player.isValid()) {
+        qWarning() << "Impossibile raggiungere il lettore MPRIS:"
+                   << service;
+        return;
+    }
+
+    if (!player.property("CanSeek").toBool()) {
+        qWarning() << "Il lettore non supporta la ricerca:" << service;
+        return;
+    }
+
     const QVariantMap data = metadata(player);
     const qint64 duration = dbusInteger(data.value("mpris:length"));
-    const QVariant trackId = data.value("mpris:trackid");
 
-    if (!player.isValid() || duration <= 0)
+    if (duration <= 0)
         return;
+
+    const QVariant trackId =
+        unwrapDbusValue(data.value("mpris:trackid"));
 
     const QDBusObjectPath path =
         trackId.canConvert<QDBusObjectPath>()
             ? trackId.value<QDBusObjectPath>()
             : QDBusObjectPath(trackId.toString());
-    player.call(QStringLiteral("SetPosition"), path,
-                duration * position / 1000);
+
+    if (!path.isValid()) {
+        qWarning() << "Track ID MPRIS non valido:" << trackId;
+        return;
+    }
+
+    const int boundedPosition = qBound(0, position, 1000);
+
+    const qint64 targetPosition =
+        duration * boundedPosition / 1000;
+
+    const QDBusMessage result =
+        player.call(
+            QStringLiteral("SetPosition"),
+            path,
+            targetPosition);
+
+    if (result.type() == QDBusMessage::ErrorMessage) {
+        qWarning() << "Errore durante SetPosition:"
+                   << result.errorMessage();
+    }
 }
 
 QString MediaController::formatTime(qint64 microseconds) const
