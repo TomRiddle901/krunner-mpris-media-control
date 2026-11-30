@@ -24,8 +24,8 @@ All notable changes to this project are documented in this file.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
-- Place previous/next at the deck edges and rewind/fast-forward inside, with
-  the buttons vertically aligned and the central controls spaced by 15 px.
+- Center previous/play/next and place rewind/fast-forward at the outer edges,
+  vertically aligning the buttons and spacing the central controls by 15 px.
 - Keep Mute hidden and restore Refresh, Hide and Quit in the footer.
 - Add a 12 px top margin to the playback progress layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback

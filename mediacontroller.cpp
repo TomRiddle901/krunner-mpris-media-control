@@ -895,15 +895,15 @@ MediaController::MediaController(QWidget *parent)
 
     auto *buttonsLayout = new QHBoxLayout;
     buttonsLayout->setSpacing(0);
-    buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
     buttonsLayout->addSpacing(15);
     buttonsLayout->addWidget(m_playPauseButton, 0, Qt::AlignVCenter);
     buttonsLayout->addSpacing(15);
-    buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
