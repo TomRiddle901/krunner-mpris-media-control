@@ -967,7 +967,12 @@ MediaController::MediaController(QWidget *parent)
         "    background: transparent;"
         "}");
 
-    m_positionSlider->setStyleSheet(sliderStyle);
+    const QString progressSliderStyle = sliderStyle + QStringLiteral(
+        "QSlider {"
+        "    margin-top: 10px;"
+        "    background: transparent;"
+        "}");
+    m_positionSlider->setStyleSheet(progressSliderStyle);
     m_volumeSlider->setStyleSheet(sliderStyle);
 
     auto *volumeLayout = new QHBoxLayout;
@@ -1051,7 +1056,7 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(headerLayout);
     mainLayout->addSpacing(12);
     mainLayout->addLayout(contentLayout);
-    mainLayout->addSpacing(40);
+    mainLayout->addSpacing(12);
     mainLayout->addLayout(progressLayout);
     mainLayout->addSpacing(6);
     mainLayout->addLayout(buttonsLayout);
