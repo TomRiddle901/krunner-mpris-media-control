@@ -904,7 +904,6 @@ MediaController::MediaController(QWidget *parent)
     buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
     buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addStretch(1);
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
