@@ -1,49 +1,346 @@
 #include "mediacontroller.h"
 
-#include <QApplication>
 #include <QAbstractItemView>
+#include <QApplication>
+#include <QColor>
 #include <QComboBox>
+#include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
-#include <QDBusArgument>
 #include <QDBusInterface>
 #include <QDBusMessage>
 #include <QDBusObjectPath>
 #include <QDBusReply>
 #include <QDBusVariant>
+#include <QDebug>
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
-#include <QColor>
+#include <QFontMetrics>
+#include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QHash>
-#include <QImage>
 #include <QIcon>
+#include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeySequence>
 #include <QLabel>
+#include <QLinearGradient>
 #include <QMenu>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QPainterPath>
 #include <QPixmap>
-#include <QPushButton>
 #include <QProcess>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QShortcut>
 #include <QSize>
 #include <QSlider>
+#include <QStringList>
 #include <QStyle>
 #include <QStyleOptionSlider>
 #include <QSystemTrayIcon>
 #include <QTimer>
-#include <QStringList>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVariantMap>
-#include <QDebug>
 
 namespace {
+
+enum class MediaGlyph {
+    Play,
+    Pause,
+    Previous,
+    Next,
+    Rewind,
+    FastForward,
+    VolumeHigh,
+    VolumeMuted,
+    Refresh,
+    Minimize,
+    Quit,
+    ChevronDown
+};
+
+QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr = 1.0)
+{
+    const int px = qRound(size * dpr);
+    QPixmap pixmap(px, px);
+    pixmap.setDevicePixelRatio(dpr);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+
+    QPen strokePen(color, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    painter.setPen(strokePen);
+    painter.setBrush(color);
+
+    const qreal s = static_cast<qreal>(size);
+    const qreal c = s / 2.0;
+
+    switch (glyph) {
+    case MediaGlyph::Play: {
+        painter.setPen(Qt::NoPen);
+        QPainterPath path;
+        const qreal r = s * 0.34;
+        // Leggero offset a destra (+0.05 * s) per centratura ottica del triangolo
+        const qreal cx = c + s * 0.05;
+        path.moveTo(cx - r * 0.72, c - r);
+        path.lineTo(cx + r * 0.95, c);
+        path.lineTo(cx - r * 0.72, c + r);
+        path.closeSubpath();
+        painter.drawPath(path);
+        break;
+    }
+    case MediaGlyph::Pause: {
+        painter.setPen(Qt::NoPen);
+        const qreal barW = s * 0.14;
+        const qreal barH = s * 0.52;
+        const qreal gap = s * 0.14;
+        const qreal top = c - barH / 2.0;
+        painter.drawRoundedRect(QRectF(c - gap / 2.0 - barW, top, barW, barH), 1.6, 1.6);
+        painter.drawRoundedRect(QRectF(c + gap / 2.0, top, barW, barH), 1.6, 1.6);
+        break;
+    }
+    case MediaGlyph::Previous: {
+        painter.setPen(Qt::NoPen);
+        const qreal barW = s * 0.10;
+        const qreal h = s * 0.46;
+        const qreal top = c - h / 2.0;
+        painter.drawRoundedRect(QRectF(c - s * 0.28, top, barW, h), 1.2, 1.2);
+
+        QPainterPath tri;
+        tri.moveTo(c + s * 0.28, top);
+        tri.lineTo(c - s * 0.12, c);
+        tri.lineTo(c + s * 0.28, top + h);
+        tri.closeSubpath();
+        painter.drawPath(tri);
+        break;
+    }
+    case MediaGlyph::Next: {
+        painter.setPen(Qt::NoPen);
+        const qreal barW = s * 0.10;
+        const qreal h = s * 0.46;
+        const qreal top = c - h / 2.0;
+        painter.drawRoundedRect(QRectF(c + s * 0.28 - barW, top, barW, h), 1.2, 1.2);
+
+        QPainterPath tri;
+        tri.moveTo(c - s * 0.28, top);
+        tri.lineTo(c + s * 0.12, c);
+        tri.lineTo(c - s * 0.28, top + h);
+        tri.closeSubpath();
+        painter.drawPath(tri);
+        break;
+    }
+    case MediaGlyph::Rewind: {
+        painter.setPen(Qt::NoPen);
+        const qreal h = s * 0.42;
+        const qreal top = c - h / 2.0;
+        for (int i = 0; i < 2; ++i) {
+            const qreal offset = (i == 0) ? -s * 0.04 : s * 0.24;
+            QPainterPath tri;
+            tri.moveTo(c + offset, top);
+            tri.lineTo(c + offset - s * 0.26, c);
+            tri.lineTo(c + offset, top + h);
+            tri.closeSubpath();
+            painter.drawPath(tri);
+        }
+        break;
+    }
+    case MediaGlyph::FastForward: {
+        painter.setPen(Qt::NoPen);
+        const qreal h = s * 0.42;
+        const qreal top = c - h / 2.0;
+        for (int i = 0; i < 2; ++i) {
+            const qreal offset = (i == 0) ? -s * 0.24 : s * 0.04;
+            QPainterPath tri;
+            tri.moveTo(c + offset, top);
+            tri.lineTo(c + offset + s * 0.26, c);
+            tri.lineTo(c + offset, top + h);
+            tri.closeSubpath();
+            painter.drawPath(tri);
+        }
+        break;
+    }
+    case MediaGlyph::VolumeHigh:
+    case MediaGlyph::VolumeMuted: {
+        painter.setPen(Qt::NoPen);
+        QPainterPath speaker;
+        speaker.moveTo(s * 0.16, c - s * 0.14);
+        speaker.lineTo(s * 0.30, c - s * 0.14);
+        speaker.lineTo(s * 0.48, c - s * 0.28);
+        speaker.lineTo(s * 0.48, c + s * 0.28);
+        speaker.lineTo(s * 0.30, c + s * 0.14);
+        speaker.lineTo(s * 0.16, c + s * 0.14);
+        speaker.closeSubpath();
+        painter.drawPath(speaker);
+
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(color, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        if (glyph == MediaGlyph::VolumeHigh) {
+            painter.drawArc(QRectF(s * 0.44, c - s * 0.16, s * 0.22, s * 0.32), -55 * 16, 110 * 16);
+            painter.drawArc(QRectF(s * 0.46, c - s * 0.28, s * 0.36, s * 0.56), -55 * 16, 110 * 16);
+        } else {
+            painter.drawLine(QPointF(s * 0.60, c - s * 0.13), QPointF(s * 0.82, c + s * 0.13));
+            painter.drawLine(QPointF(s * 0.82, c - s * 0.13), QPointF(s * 0.60, c + s * 0.13));
+        }
+        break;
+    }
+    case MediaGlyph::Refresh: {
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(color, 1.75, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        const QRectF arcRect(s * 0.20, s * 0.20, s * 0.60, s * 0.60);
+        painter.drawArc(arcRect, 35 * 16, 285 * 16);
+
+        // Punta della freccia
+        const QPointF tip(s * 0.76, s * 0.34);
+        painter.drawLine(tip, QPointF(tip.x() - s * 0.16, tip.y() - s * 0.02));
+        painter.drawLine(tip, QPointF(tip.x() - s * 0.02, tip.y() - s * 0.16));
+        break;
+    }
+    case MediaGlyph::Minimize: {
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(color, 1.85, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.drawLine(QPointF(s * 0.24, c - s * 0.08), QPointF(c, c + s * 0.14));
+        painter.drawLine(QPointF(c, c + s * 0.14), QPointF(s * 0.76, c - s * 0.08));
+        break;
+    }
+    case MediaGlyph::Quit: {
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(color, 1.85, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        const qreal m = s * 0.27;
+        painter.drawLine(QPointF(m, m), QPointF(s - m, s - m));
+        painter.drawLine(QPointF(s - m, m), QPointF(m, s - m));
+        break;
+    }
+    case MediaGlyph::ChevronDown: {
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(color, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.drawLine(QPointF(s * 0.26, c - s * 0.10), QPointF(c, c + s * 0.14));
+        painter.drawLine(QPointF(c, c + s * 0.14), QPointF(s * 0.74, c - s * 0.10));
+        break;
+    }
+    }
+
+    return QIcon(pixmap);
+}
+
+QPixmap makeRoundedArtwork(const QPixmap &source, const QSize &targetSize, int radius, qreal dpr)
+{
+    const QSize physicalSize(
+        qRound(targetSize.width() * dpr),
+        qRound(targetSize.height() * dpr));
+
+    QPixmap output(physicalSize);
+    output.setDevicePixelRatio(dpr);
+    output.fill(Qt::transparent);
+
+    QPainter painter(&output);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+
+    QPainterPath clipPath;
+    clipPath.addRoundedRect(QRectF(0, 0, targetSize.width(), targetSize.height()), radius, radius);
+    painter.setClipPath(clipPath);
+
+    if (!source.isNull()) {
+        const QPixmap scaled = source.scaled(
+            physicalSize,
+            Qt::KeepAspectRatioByExpanding,
+            Qt::SmoothTransformation);
+
+        const int offsetX = (scaled.width() - physicalSize.width()) / 2;
+        const int offsetY = (scaled.height() - physicalSize.height()) / 2;
+        painter.drawPixmap(
+            QRect(0, 0, targetSize.width(), targetSize.height()),
+            scaled,
+            QRect(offsetX, offsetY, physicalSize.width(), physicalSize.height()));
+    } else {
+        // Placeholder elegante con gradiente e nota musicale vettoriale
+        const QPalette pal = QApplication::palette();
+        QColor baseBg = pal.color(QPalette::AlternateBase);
+        QColor accent = pal.color(QPalette::Highlight);
+        accent.setAlpha(48);
+
+        QLinearGradient grad(0, 0, targetSize.width(), targetSize.height());
+        grad.setColorAt(0.0, baseBg.lighter(108));
+        grad.setColorAt(1.0, accent);
+        painter.fillRect(QRectF(0, 0, targetSize.width(), targetSize.height()), grad);
+
+        // Cerchio vinile centrale sottile
+        QColor ringColor = pal.color(QPalette::Mid);
+        ringColor.setAlpha(55);
+        painter.setPen(QPen(ringColor, 1.5));
+        painter.setBrush(Qt::NoBrush);
+        const qreal cx = targetSize.width() / 2.0;
+        const qreal cy = targetSize.height() / 2.0;
+        painter.drawEllipse(QPointF(cx, cy), 34.0, 34.0);
+
+        // Nota musicale
+        QColor noteColor = pal.color(QPalette::Text);
+        noteColor.setAlpha(140);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(noteColor);
+        painter.drawEllipse(QPointF(cx - 7.0, cy + 11.0), 6.5, 5.0);
+        painter.drawEllipse(QPointF(cx + 9.0, cy + 8.0), 6.5, 5.0);
+        painter.drawRoundedRect(QRectF(cx - 2.3, cy - 13.0, 2.6, 24.0), 1.2, 1.2);
+        painter.drawRoundedRect(QRectF(cx + 13.7, cy - 16.0, 2.6, 24.0), 1.2, 1.2);
+
+        QPainterPath beam;
+        beam.moveTo(cx - 2.3, cy - 13.0);
+        beam.lineTo(cx + 16.3, cy - 16.5);
+        beam.lineTo(cx + 16.3, cy - 11.5);
+        beam.lineTo(cx - 2.3, cy - 8.0);
+        beam.closeSubpath();
+        painter.drawPath(beam);
+    }
+
+    // Bordo interno sottilissimo per definire la copertina su qualsiasi sfondo
+    painter.setClipping(false);
+    painter.setPen(QPen(QColor(128, 128, 128, 45), 1.0));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRoundedRect(
+        QRectF(0.5, 0.5, targetSize.width() - 1.0, targetSize.height() - 1.0),
+        radius,
+        radius);
+
+    return output;
+}
+
+QString formatPlayerDisplayName(const QString &service)
+{
+    QString raw = service.mid(QStringLiteral("org.mpris.MediaPlayer2.").length());
+    // Rimuove suffissi tecnici come ".instance_1_42" o ".instance1234"
+    raw.remove(QRegularExpression(QStringLiteral("\\.instance.*$"),
+                                  QRegularExpression::CaseInsensitiveOption));
+    raw.replace(QLatin1Char('_'), QLatin1Char(' '));
+    raw.replace(QLatin1Char('-'), QLatin1Char(' '));
+
+    if (!raw.isEmpty())
+        raw[0] = raw[0].toUpper();
+
+    return raw;
+}
+
+QString elideMultiline(const QString &text, const QFont &font, int maxWidth, int maxLines)
+{
+    if (text.isEmpty() || maxWidth <= 20)
+        return text;
+
+    const QFontMetrics fm(font);
+    if (fm.horizontalAdvance(text) <= maxWidth)
+        return text;
+
+    if (maxLines <= 1)
+        return fm.elidedText(text, Qt::ElideRight, maxWidth);
+
+    // Per 2 righe, elide se supera circa 1.85x della larghezza singola
+    return fm.elidedText(text, Qt::ElideRight, qRound(maxWidth * 1.85));
+}
 
 class ClickableSeekSlider : public QSlider
 {
@@ -73,7 +370,6 @@ protected:
                 QStyle::SC_SliderHandle,
                 this);
 
-            // Se clicchiamo fuori dal cursore, saltiamo direttamente.
             if (!handle.contains(event->position().toPoint())) {
                 const int sliderMin = groove.left();
                 const int sliderMax =
@@ -105,7 +401,6 @@ protected:
             }
         }
 
-        // Mantiene il comportamento normale quando trasciniamo il cursore.
         QSlider::mousePressEvent(event);
     }
 };
@@ -116,6 +411,8 @@ constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 constexpr auto kPropertiesPath = "/org/mpris/MediaPlayer2";
 constexpr qint64 kSeekStepMicroseconds = 5'000'000;
 constexpr qint64 kLongSeekStepMicroseconds = 30'000'000;
+constexpr int kArtworkSize = 124;
+constexpr int kArtworkRadius = 14;
 
 QVariant unwrapDbusValue(const QVariant &value)
 {
@@ -125,7 +422,6 @@ QVariant unwrapDbusValue(const QVariant &value)
     return value;
 }
 
-
 QVariantMap metadata(const QDBusInterface &player)
 {
     QDBusInterface properties(
@@ -134,7 +430,6 @@ QVariantMap metadata(const QDBusInterface &player)
         kPropertiesInterface,
         QDBusConnection::sessionBus());
 
-    // Recuperiamo tutte le proprietà dell'interfaccia Player.
     const QDBusReply<QVariantMap> reply =
         properties.call(
             QStringLiteral("GetAll"),
@@ -146,7 +441,6 @@ QVariantMap metadata(const QDBusInterface &player)
         return {};
     }
 
-    // Estraiamo la proprietà Metadata.
     QVariant value =
         reply.value().value(QStringLiteral("Metadata"));
 
@@ -156,12 +450,10 @@ QVariantMap metadata(const QDBusInterface &player)
         return {};
     }
 
-    // Rimuoviamo eventuali contenitori D-Bus.
     while (value.userType() == qMetaTypeId<QDBusVariant>()) {
         value = value.value<QDBusVariant>().variant();
     }
 
-    // Proviamo a convertire direttamente in QVariantMap.
     if (value.canConvert<QVariantMap>()) {
         const QVariantMap map = value.toMap();
 
@@ -169,7 +461,6 @@ QVariantMap metadata(const QDBusInterface &player)
             return map;
     }
 
-    // Gestiamo anche i dati ricevuti come QDBusArgument.
     if (value.userType() == qMetaTypeId<QDBusArgument>()) {
         const QDBusArgument argument =
             value.value<QDBusArgument>();
@@ -341,7 +632,7 @@ QPair<QString, QString> fileAudioMetadata(const QVariantMap &data)
     return result;
 }
 
-}
+} // namespace
 
 MediaController::MediaController(QWidget *parent)
     : QMainWindow(parent)
@@ -353,400 +644,445 @@ MediaController::MediaController(QWidget *parent)
         QDBusConnection::ExportScriptableSlots);
 
     setWindowTitle(QStringLiteral("MPRIS Media Controller"));
-    // Scorciatoia per terminare completamente il programma.
+
+    // Scorciatoie da tastiera
     auto *quitShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this);
+    connect(quitShortcut, &QShortcut::activated, qApp, &QApplication::quit);
 
-    connect(quitShortcut, &QShortcut::activated,
-            qApp, &QApplication::quit);
-
-    // Aggiorna manualmente lettori e metadati.
-    auto *refreshShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_R), this);
-
+    auto *refreshShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_R), this);
     refreshShortcut->setContext(Qt::WindowShortcut);
-
     connect(refreshShortcut, &QShortcut::activated,
             this, &MediaController::refreshCurrentPlayer);
 
-    // Arresta la riproduzione.
-    auto *stopShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_S), this);
-
+    auto *stopShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_S), this);
     stopShortcut->setContext(Qt::WindowShortcut);
-
     connect(stopShortcut, &QShortcut::activated,
-            this, [this]() {
-                callPlayer(QStringLiteral("Stop"));
-    });
+            this, [this]() { callPlayer(QStringLiteral("Stop")); });
 
-    // Aumenta il volume del 5%.
-    auto *volumeUpShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Up), this);
-
+    auto *volumeUpShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Up), this);
     volumeUpShortcut->setContext(Qt::WindowShortcut);
-
     connect(volumeUpShortcut, &QShortcut::activated,
-            this, [this]() {
-                adjustVolume(0.05);
-    });
+            this, [this]() { adjustVolume(0.05); });
 
-    // Diminuisce il volume del 5%.
-    auto *volumeDownShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Down), this);
-
+    auto *volumeDownShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Down), this);
     volumeDownShortcut->setContext(Qt::WindowShortcut);
-
     connect(volumeDownShortcut, &QShortcut::activated,
-            this, [this]() {
-                adjustVolume(-0.05);
-    });
+            this, [this]() { adjustVolume(-0.05); });
 
-    // Attiva o disattiva il mute.
-    auto *muteShortcut =
-        new QShortcut(QKeySequence(Qt::Key_M), this);
-
+    auto *muteShortcut = new QShortcut(QKeySequence(Qt::Key_M), this);
     muteShortcut->setContext(Qt::WindowShortcut);
-
     connect(muteShortcut, &QShortcut::activated,
             this, &MediaController::toggleMute);
 
-    // Play / Pause con Spazio.
-    auto *playPauseShortcut =
-        new QShortcut(QKeySequence(Qt::Key_Space), this);
-
+    auto *playPauseShortcut = new QShortcut(QKeySequence(Qt::Key_Space), this);
     playPauseShortcut->setContext(Qt::WindowShortcut);
-
     connect(playPauseShortcut, &QShortcut::activated,
-            this, [this]() {
-                callPlayer(QStringLiteral("PlayPause"));
-    });
+            this, [this]() { callPlayer(QStringLiteral("PlayPause")); });
 
-    // Brano successivo.
-    auto *nextShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Right), this);
-
+    auto *nextShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Right), this);
     nextShortcut->setContext(Qt::WindowShortcut);
-
     connect(nextShortcut, &QShortcut::activated,
-            this, [this]() {
-                callPlayer(QStringLiteral("Next"));
-    });
+            this, [this]() { callPlayer(QStringLiteral("Next")); });
 
-    // Brano precedente.
-    auto *previousShortcut =
-        new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Left), this);
-
+    auto *previousShortcut = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Left), this);
     previousShortcut->setContext(Qt::WindowShortcut);
-
     connect(previousShortcut, &QShortcut::activated,
-            this, [this]() {
-                callPlayer(QStringLiteral("Previous"));
-    });
+            this, [this]() { callPlayer(QStringLiteral("Previous")); });
 
-    // Riavvolge di cinque secondi.
-    auto *rewindShortcut =
-        new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Left), this);
-
+    auto *rewindShortcut = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Left), this);
     rewindShortcut->setContext(Qt::WindowShortcut);
-
     connect(rewindShortcut, &QShortcut::activated,
-            this, [this]() {
-                seekBy(-kSeekStepMicroseconds);
-    });
+            this, [this]() { seekBy(-kSeekStepMicroseconds); });
 
-    // Avanza di cinque secondi.
     auto *forwardShortcut = new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Right), this);
-
     forwardShortcut->setContext(Qt::WindowShortcut);
+    connect(forwardShortcut, &QShortcut::activated,
+            this, [this]() { seekBy(kSeekStepMicroseconds); });
 
-    connect(forwardShortcut, &QShortcut::activated, this, [this]() {
-                seekBy(kSeekStepMicroseconds);
-            });
-
-    // Salta indietro di trenta secondi.
     auto *longRewindShortcut =
-        new QShortcut(
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Left), this);
-
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Left), this);
     longRewindShortcut->setContext(Qt::WindowShortcut);
-
     connect(longRewindShortcut, &QShortcut::activated,
-            this, [this]() {
-                seekBy(-kLongSeekStepMicroseconds);
-    });
+            this, [this]() { seekBy(-kLongSeekStepMicroseconds); });
 
-    // Salta avanti di trenta secondi.
     auto *longForwardShortcut =
-        new QShortcut(
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Right), this);
-
+        new QShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Right), this);
     longForwardShortcut->setContext(Qt::WindowShortcut);
-
     connect(longForwardShortcut, &QShortcut::activated,
-            this, [this]() {
-                seekBy(kLongSeekStepMicroseconds);
-    });
+            this, [this]() { seekBy(kLongSeekStepMicroseconds); });
 
-    // Nasconde il controller nella tray.
-    auto *escapeShortcut =
-        new QShortcut(QKeySequence(Qt::Key_Escape), this);
-
+    auto *escapeShortcut = new QShortcut(QKeySequence(Qt::Key_Escape), this);
     escapeShortcut->setContext(Qt::WindowShortcut);
-
     connect(escapeShortcut, &QShortcut::activated,
-            this, [this]() {
-                hide();
-    });
+            this, [this]() { hide(); });
 
     setWindowFlags(Qt::Tool | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_QuitOnClose, false);
     setAttribute(Qt::WA_TranslucentBackground);
-    resize(460, 310);
 
-    auto *central = new QWidget(this);
-    central->setObjectName(QStringLiteral("CentralWidget"));
-    central->setStyleSheet(QStringLiteral(
-        "#CentralWidget {"
-        "background-color: palette(window);"
-        "border-radius: 16px;"
-        "border: 1px solid rgba(128, 128, 128, 0.2);"
+    // Finestra 476x366 con margine esterno 12px per permettere un'ombra morbida non tagliata
+    setFixedSize(476, 366);
+
+    auto *windowWrapper = new QWidget(this);
+    auto *wrapperLayout = new QVBoxLayout(windowWrapper);
+    wrapperLayout->setContentsMargins(12, 12, 12, 12);
+    wrapperLayout->setSpacing(0);
+
+    auto *cardWidget = new QWidget(windowWrapper);
+    cardWidget->setObjectName(QStringLiteral("CardWidget"));
+    cardWidget->setStyleSheet(QStringLiteral(
+        "#CardWidget {"
+        "    background-color: palette(window);"
+        "    border-radius: 18px;"
+        "    border: 1px solid rgba(128, 128, 128, 0.24);"
         "}"));
-    auto *mainLayout = new QVBoxLayout(central);
-    mainLayout->setContentsMargins(20, 20, 20, 20);
+
+    auto *cardShadow = new QGraphicsDropShadowEffect(cardWidget);
+    cardShadow->setBlurRadius(24);
+    cardShadow->setColor(QColor(0, 0, 0, 95));
+    cardShadow->setOffset(0, 5);
+    cardWidget->setGraphicsEffect(cardShadow);
+
+    wrapperLayout->addWidget(cardWidget);
+    setCentralWidget(windowWrapper);
+
+    auto *mainLayout = new QVBoxLayout(cardWidget);
+    mainLayout->setContentsMargins(18, 14, 18, 12);
     mainLayout->setSpacing(0);
 
-    m_playerSelector = new QComboBox(central);
-    m_titleLabel = new QLabel(central);
-    m_artistLabel = new QLabel(central);
-    m_technicalLabel = new QLabel(central);
-    m_artworkLabel = new QLabel(central);
-    m_timeLabel = new QLabel(central);
-    m_positionSlider = new ClickableSeekSlider(Qt::Horizontal, central);
-    m_volumeSlider = new QSlider(Qt::Horizontal, central);
-    m_volumeLabel = new QLabel(central);
-    m_rewindButton = new QPushButton(central);
-    m_previousButton = new QPushButton(central);
-    m_playPauseButton = new QPushButton(central);
-    m_nextButton = new QPushButton(central);
-    m_fastForwardButton = new QPushButton(central);
-
-    m_rewindButton->setIcon(
-        style()->standardIcon(QStyle::SP_MediaSeekBackward));
-    m_previousButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
-    m_playPauseButton->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
-    m_nextButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipForward));
-    m_fastForwardButton->setIcon(
-        style()->standardIcon(QStyle::SP_MediaSeekForward));
-    m_rewindButton->setIconSize(QSize(24, 24));
-    m_previousButton->setIconSize(QSize(24, 24));
-    m_playPauseButton->setIconSize(QSize(32, 32));
-    m_nextButton->setIconSize(QSize(24, 24));
-    m_fastForwardButton->setIconSize(QSize(24, 24));
-
-    const QString buttonStyle = QStringLiteral(
-        "QPushButton { background: transparent; border-radius: 20px; "
-        "min-width: 40px; min-height: 40px; }"
-        "QPushButton:hover { background: rgba(128, 128, 128, 0.15); }"
-        "QPushButton:pressed { background: rgba(128, 128, 128, 0.3); }");
-    m_previousButton->setStyleSheet(buttonStyle);
-    m_playPauseButton->setStyleSheet(buttonStyle);
-    m_nextButton->setStyleSheet(buttonStyle);
-    m_rewindButton->setStyleSheet(buttonStyle);
-    m_fastForwardButton->setStyleSheet(buttonStyle);
-
-    m_rewindButton->setCursor(Qt::PointingHandCursor);
-    m_fastForwardButton->setCursor(Qt::PointingHandCursor);
-    m_rewindButton->setToolTip(
-        QStringLiteral("Indietro veloce: clic -5 secondi, tieni premuto per riavvolgere"));
-    m_fastForwardButton->setToolTip(
-        QStringLiteral("Avanti veloce: clic +5 secondi, tieni premuto per avanzare"));
-
-    const QString sliderStyle = QStringLiteral(
-        "QSlider::groove:horizontal {"
-        "border: none; height: 6px; background: rgba(128, 128, 128, 0.3); "
-        "border-radius: 3px;"
-        "}"
-        "QSlider::sub-page:horizontal {"
-        "background: palette(highlight); border-radius: 3px;"
-        "}"
-        "QSlider::handle:horizontal {"
-        "background: palette(text); width: 14px; margin: -4px 0; "
-        "border-radius: 7px;"
-        "}");
-    m_positionSlider->setStyleSheet(sliderStyle);
-    m_volumeSlider->setStyleSheet(sliderStyle);
-
-    m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
-    m_titleLabel->setStyleSheet(
-        QStringLiteral("font-size: 20px; font-weight: 800;"));
-    m_titleLabel->setWordWrap(true);
-    m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    m_artistLabel->setStyleSheet(QStringLiteral(
-        "font-size: 14px; color: palette(text); font-weight: 500;"));
-    m_artistLabel->setWordWrap(true);
-    m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    m_technicalLabel->setStyleSheet(
-        QStringLiteral("font-size: 11px; color: palette(mid);"));
-    m_artworkLabel->setFixedSize(130, 130);
-    m_artworkLabel->setAlignment(Qt::AlignCenter);
-    m_artworkLabel->setStyleSheet(QStringLiteral(
-        "background: rgba(128, 128, 128, 0.1); border-radius: 12px;"));
-    auto *shadow = new QGraphicsDropShadowEffect(this);
-    shadow->setBlurRadius(20);
-    shadow->setColor(QColor(0, 0, 0, 80));
-    shadow->setOffset(0, 6);
-    m_artworkLabel->setGraphicsEffect(shadow);
-    m_playerSelector->setIconSize(QSize(20, 20));
-    m_playerSelector->setMaximumWidth(240);
-    m_timeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    m_timeLabel->setStyleSheet(QStringLiteral(
-        "font-size: 12px; font-family: monospace; color: palette(mid);"));
-    m_positionSlider->setRange(0, 1000);
-    m_volumeSlider->setRange(0, 100);
-    m_volumeSlider->setValue(100);
-    m_volumeSlider->setMaximumWidth(250);
-    m_volumeLabel->setMinimumWidth(45);
-    m_volumeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    m_volumeLabel->setText(QStringLiteral("100%"));
-
-    m_previousButton->setCursor(Qt::PointingHandCursor);
-    m_playPauseButton->setCursor(Qt::PointingHandCursor);
-    m_nextButton->setCursor(Qt::PointingHandCursor);
-    m_positionSlider->setCursor(Qt::PointingHandCursor);
-    m_volumeSlider->setCursor(Qt::PointingHandCursor);
+    // --- 1. HEADER: Selettore Player + Badge Stato ---
+    m_playerSelector = new QComboBox(cardWidget);
+    m_playerSelector->setIconSize(QSize(18, 18));
+    m_playerSelector->setMaximumWidth(230);
+    m_playerSelector->setFocusPolicy(Qt::NoFocus);
     m_playerSelector->setCursor(Qt::PointingHandCursor);
     m_playerSelector->view()->setCursor(Qt::PointingHandCursor);
 
-    auto *buttons = new QHBoxLayout;
-    buttons->addStretch();
-    buttons->addWidget(m_rewindButton);
-    buttons->addWidget(m_previousButton);
-    buttons->addWidget(m_playPauseButton);
-    buttons->addWidget(m_nextButton);
-    buttons->addWidget(m_fastForwardButton);
-    buttons->addStretch();
+    m_statusBadge = new QLabel(cardWidget);
+    m_statusBadge->setAlignment(Qt::AlignCenter);
+
+    auto *headerLayout = new QHBoxLayout;
+    headerLayout->setContentsMargins(0, 0, 0, 0);
+    headerLayout->addWidget(m_playerSelector, 0, Qt::AlignLeft | Qt::AlignVCenter);
+    headerLayout->addStretch();
+    headerLayout->addWidget(m_statusBadge, 0, Qt::AlignRight | Qt::AlignVCenter);
+
+    // --- 2. SEZIONE CENTRALE: Artwork + Metadati ---
+    m_artworkLabel = new QLabel(cardWidget);
+    m_artworkLabel->setFixedSize(kArtworkSize, kArtworkSize);
+    m_artworkLabel->setAlignment(Qt::AlignCenter);
+    m_artworkLabel->setStyleSheet(QStringLiteral("background: transparent;"));
+
+    auto *artworkShadow = new QGraphicsDropShadowEffect(m_artworkLabel);
+    artworkShadow->setBlurRadius(18);
+    artworkShadow->setColor(QColor(0, 0, 0, 85));
+    artworkShadow->setOffset(0, 5);
+    m_artworkLabel->setGraphicsEffect(artworkShadow);
+
+    m_titleLabel = new QLabel(cardWidget);
+    m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_titleLabel->setWordWrap(true);
+    m_titleLabel->setStyleSheet(QStringLiteral(
+        "font-size: 18px; font-weight: 800; color: palette(text);"));
+
+    m_artistLabel = new QLabel(cardWidget);
+    m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_artistLabel->setStyleSheet(QStringLiteral(
+        "font-size: 13px; font-weight: 500; color: palette(text); opacity: 0.85;"));
+
+    m_technicalLabel = new QLabel(cardWidget);
+    m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_technicalLabel->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+    m_technicalLabel->setStyleSheet(QStringLiteral(
+        "font-size: 10.5px;"
+        "font-weight: 600;"
+        "color: palette(mid);"
+        "background: rgba(128, 128, 128, 0.12);"
+        "border-radius: 6px;"
+        "padding: 2px 7px;"));
+    m_technicalLabel->hide();
 
     auto *detailsLayout = new QVBoxLayout;
     detailsLayout->setAlignment(Qt::AlignVCenter);
-    detailsLayout->setSpacing(2);
+    detailsLayout->setSpacing(4);
     detailsLayout->addWidget(m_titleLabel);
     detailsLayout->addWidget(m_artistLabel);
-    detailsLayout->addWidget(m_technicalLabel);
+    detailsLayout->addSpacing(2);
+    detailsLayout->addWidget(m_technicalLabel, 0, Qt::AlignLeft);
 
     auto *contentLayout = new QHBoxLayout;
-    contentLayout->setSpacing(20);
+    contentLayout->setSpacing(16);
     contentLayout->addWidget(m_artworkLabel);
     contentLayout->addLayout(detailsLayout, 1);
 
-    auto *timeAndSliderLayout = new QVBoxLayout;
-    timeAndSliderLayout->setSpacing(2);
-    timeAndSliderLayout->addWidget(m_timeLabel);
-    timeAndSliderLayout->addWidget(m_positionSlider);
+    // --- 3. BARRA DI AVANZAMENTO + TEMPI DIVISI ---
+    m_positionSlider = new ClickableSeekSlider(Qt::Horizontal, cardWidget);
+    m_positionSlider->setRange(0, 1000);
+    m_positionSlider->setFocusPolicy(Qt::NoFocus);
+    m_positionSlider->setCursor(Qt::PointingHandCursor);
 
-    mainLayout->addWidget(m_playerSelector, 0, Qt::AlignHCenter);
-    mainLayout->addSpacing(15);
-    mainLayout->addLayout(contentLayout);
-    mainLayout->addSpacing(15);
-    mainLayout->addLayout(timeAndSliderLayout);
-    mainLayout->addSpacing(10);
-    auto *volumeLayout = new QHBoxLayout;
-    auto *volumeIconLabel = new QLabel(central);
-    volumeIconLabel->setPixmap(
-        style()->standardIcon(QStyle::SP_MediaVolume).pixmap(16, 16));
-    volumeLayout->addWidget(volumeIconLabel);
-    volumeLayout->addWidget(m_volumeSlider, 1);
-    volumeLayout->addWidget(m_volumeLabel);
-    mainLayout->addLayout(volumeLayout);
-    mainLayout->addLayout(buttons);
+    m_timeLabel = new QLabel(QStringLiteral("--:--"), cardWidget);
+    m_timeLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_timeLabel->setStyleSheet(QStringLiteral(
+        "font-size: 11px; font-family: monospace; color: palette(mid);"));
 
-    auto *quitButton = new QPushButton(
-        style()->standardIcon(QStyle::SP_DialogCloseButton),
-        QStringLiteral("Esci"),
-        central);
-    quitButton->setCursor(Qt::PointingHandCursor);
-    quitButton->setStyleSheet(QStringLiteral(
+    m_durationLabel = new QLabel(QStringLiteral("--:--"), cardWidget);
+    m_durationLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_durationLabel->setStyleSheet(QStringLiteral(
+        "font-size: 11px; font-family: monospace; color: palette(mid);"));
+
+    auto *timestampsLayout = new QHBoxLayout;
+    timestampsLayout->setContentsMargins(2, 0, 2, 0);
+    timestampsLayout->addWidget(m_timeLabel);
+    timestampsLayout->addStretch();
+    timestampsLayout->addWidget(m_durationLabel);
+
+    auto *progressLayout = new QVBoxLayout;
+    progressLayout->setSpacing(2);
+    progressLayout->addWidget(m_positionSlider);
+    progressLayout->addLayout(timestampsLayout);
+
+    // --- 4. CONTROLLI DI RIPRODUZIONE ---
+    m_rewindButton = new QPushButton(cardWidget);
+    m_previousButton = new QPushButton(cardWidget);
+    m_playPauseButton = new QPushButton(cardWidget);
+    m_nextButton = new QPushButton(cardWidget);
+    m_fastForwardButton = new QPushButton(cardWidget);
+
+    const QList<QPushButton *> transportButtons = {
+        m_rewindButton, m_previousButton, m_playPauseButton,
+        m_nextButton, m_fastForwardButton
+    };
+    for (QPushButton *btn : transportButtons) {
+        btn->setFocusPolicy(Qt::NoFocus);
+        btn->setCursor(Qt::PointingHandCursor);
+    }
+
+    m_rewindButton->setIconSize(QSize(18, 18));
+    m_previousButton->setIconSize(QSize(20, 20));
+    m_playPauseButton->setIconSize(QSize(24, 24));
+    m_nextButton->setIconSize(QSize(20, 20));
+    m_fastForwardButton->setIconSize(QSize(18, 18));
+
+    m_rewindButton->setToolTip(
+        QStringLiteral("Indietro veloce: clic -5s, tieni premuto per riavvolgere"));
+    m_previousButton->setToolTip(QStringLiteral("Brano precedente (Ctrl+Sinistra)"));
+    m_playPauseButton->setToolTip(QStringLiteral("Play / Pausa (Spazio)"));
+    m_nextButton->setToolTip(QStringLiteral("Brano successivo (Ctrl+Destra)"));
+    m_fastForwardButton->setToolTip(
+        QStringLiteral("Avanti veloce: clic +5s, tieni premuto per avanzare"));
+
+    const QString secondaryTransportStyle = QStringLiteral(
         "QPushButton {"
-        "background: transparent;"
-        "border: none;"
-        "border-radius: 8px;"
-        "padding: 6px 12px;"
-        "color: palette(mid);"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 18px;"
+        "    min-width: 36px; max-width: 36px;"
+        "    min-height: 36px; max-height: 36px;"
         "}"
         "QPushButton:hover {"
-        "background: rgba(220, 50, 50, 0.12);"
-        "color: #e05050;"
-        "}"));
-    connect(quitButton, &QPushButton::clicked,
-            qApp, &QApplication::quit);
+        "    background: rgba(128, 128, 128, 0.16);"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.28);"
+        "}");
 
-    m_muteButton = new QPushButton(
-        style()->standardIcon(QStyle::SP_MediaVolume),
-        QStringLiteral("Audio"),
-        central);
+    const QString primaryTransportStyle = QStringLiteral(
+        "QPushButton {"
+        "    background-color: palette(highlight);"
+        "    border: none;"
+        "    border-radius: 23px;"
+        "    min-width: 46px; max-width: 46px;"
+        "    min-height: 46px; max-height: 46px;"
+        "}"
+        "QPushButton:hover {"
+        "    background-color: palette(highlight);"
+        "    border: 2px solid rgba(255, 255, 255, 0.28);"
+        "}"
+        "QPushButton:pressed {"
+        "    background-color: palette(dark);"
+        "}"
+        "QPushButton:disabled {"
+        "    background-color: rgba(128, 128, 128, 0.25);"
+        "}");
+
+    m_rewindButton->setStyleSheet(secondaryTransportStyle);
+    m_previousButton->setStyleSheet(secondaryTransportStyle);
+    m_playPauseButton->setStyleSheet(primaryTransportStyle);
+    m_nextButton->setStyleSheet(secondaryTransportStyle);
+    m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
+
+    auto *buttonsLayout = new QHBoxLayout;
+    buttonsLayout->setSpacing(10);
+    buttonsLayout->addStretch();
+    buttonsLayout->addWidget(m_rewindButton);
+    buttonsLayout->addWidget(m_previousButton);
+    buttonsLayout->addWidget(m_playPauseButton);
+    buttonsLayout->addWidget(m_nextButton);
+    buttonsLayout->addWidget(m_fastForwardButton);
+    buttonsLayout->addStretch();
+
+    // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
+    m_muteButton = new QPushButton(cardWidget);
+    m_muteButton->setFocusPolicy(Qt::NoFocus);
     m_muteButton->setCursor(Qt::PointingHandCursor);
-    connect(m_muteButton, &QPushButton::clicked,
-            this, &MediaController::toggleMute);
+    m_muteButton->setIconSize(QSize(17, 17));
+    m_muteButton->setToolTip(QStringLiteral("Attiva / Disattiva audio (M)"));
+    m_muteButton->setStyleSheet(QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 13px;"
+        "    min-width: 26px; max-width: 26px;"
+        "    min-height: 26px; max-height: 26px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(128, 128, 128, 0.16);"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.28);"
+        "}"));
+
+    m_volumeSlider = new QSlider(Qt::Horizontal, cardWidget);
+    m_volumeSlider->setRange(0, 100);
+    m_volumeSlider->setValue(100);
+    m_volumeSlider->setFocusPolicy(Qt::NoFocus);
+    m_volumeSlider->setCursor(Qt::PointingHandCursor);
+
+    m_volumeLabel = new QLabel(QStringLiteral("100%"), cardWidget);
+    m_volumeLabel->setMinimumWidth(38);
+    m_volumeLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_volumeLabel->setStyleSheet(QStringLiteral(
+        "font-size: 11px; font-family: monospace; color: palette(mid);"));
+
+    const QString sliderStyle = QStringLiteral(
+        "QSlider::groove:horizontal {"
+        "    border: none;"
+        "    height: 5px;"
+        "    background: rgba(128, 128, 128, 0.26);"
+        "    border-radius: 2px;"
+        "}"
+        "QSlider::sub-page:horizontal {"
+        "    background: palette(highlight);"
+        "    border-radius: 2px;"
+        "}"
+        "QSlider::sub-page:horizontal:disabled {"
+        "    background: rgba(128, 128, 128, 0.3);"
+        "}"
+        "QSlider::handle:horizontal {"
+        "    background: palette(text);"
+        "    width: 12px;"
+        "    height: 12px;"
+        "    margin: -4px 0;"
+        "    border-radius: 6px;"
+        "}"
+        "QSlider::handle:horizontal:hover {"
+        "    background: palette(highlight);"
+        "    width: 14px;"
+        "    height: 14px;"
+        "    margin: -5px 0;"
+        "    border-radius: 7px;"
+        "}"
+        "QSlider::handle:horizontal:disabled {"
+        "    background: transparent;"
+        "}");
+
+    m_positionSlider->setStyleSheet(sliderStyle);
+    m_volumeSlider->setStyleSheet(sliderStyle);
+
+    auto *volumeLayout = new QHBoxLayout;
+    volumeLayout->setSpacing(8);
+    volumeLayout->addWidget(m_muteButton);
+    volumeLayout->addWidget(m_volumeSlider, 1);
+    volumeLayout->addWidget(m_volumeLabel);
+
+    // --- 6. DIVISORE + FOOTER UNIFORME ---
+    auto *divider = new QFrame(cardWidget);
+    divider->setFrameShape(QFrame::HLine);
+    divider->setFixedHeight(1);
+    divider->setStyleSheet(QStringLiteral("background-color: rgba(128, 128, 128, 0.16); border: none;"));
 
     const QString footerButtonStyle = QStringLiteral(
         "QPushButton {"
         "    background: transparent;"
         "    border: none;"
         "    border-radius: 8px;"
-        "    padding: 6px 10px;"
-        "    color: palette(text);"
+        "    padding: 4px 10px;"
+        "    font-size: 11.5px;"
+        "    font-weight: 600;"
+        "    color: palette(mid);"
         "}"
         "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.15);"
+        "    background: rgba(128, 128, 128, 0.14);"
+        "    color: palette(text);"
         "}"
         "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.25);"
+        "    background: rgba(128, 128, 128, 0.24);"
         "}"
         "QPushButton:disabled {"
-        "    color: palette(mid);"
+        "    color: rgba(128, 128, 128, 0.45);"
         "}");
-    m_muteButton->setStyleSheet(footerButtonStyle);
 
-    m_refreshButton = new QPushButton(
-        style()->standardIcon(QStyle::SP_BrowserReload),
-        QStringLiteral("Aggiorna"),
-        central);
+    m_refreshButton = new QPushButton(QStringLiteral("Aggiorna"), cardWidget);
+    m_refreshButton->setIconSize(QSize(13, 13));
+    m_refreshButton->setFocusPolicy(Qt::NoFocus);
     m_refreshButton->setCursor(Qt::PointingHandCursor);
     m_refreshButton->setStyleSheet(footerButtonStyle);
-    connect(m_refreshButton, &QPushButton::clicked,
-            this, [this]() {
-                m_refreshButton->setEnabled(false);
-                m_refreshButton->setText(QStringLiteral("Aggiornamento..."));
+    m_refreshButton->setToolTip(QStringLiteral("Aggiorna player e metadati (Ctrl+R)"));
 
-                QTimer::singleShot(0, this, [this]() {
-                    refreshCurrentPlayer();
+    m_hideButton = new QPushButton(QStringLiteral("Nascondi"), cardWidget);
+    m_hideButton->setIconSize(QSize(13, 13));
+    m_hideButton->setFocusPolicy(Qt::NoFocus);
+    m_hideButton->setCursor(Qt::PointingHandCursor);
+    m_hideButton->setStyleSheet(footerButtonStyle);
+    m_hideButton->setToolTip(QStringLiteral("Riduci nella tray (Esc)"));
 
-                    QTimer::singleShot(300, this, [this]() {
-                        m_refreshButton->setText(QStringLiteral("Aggiorna"));
-                        m_refreshButton->setEnabled(true);
-                    });
-                });
-            });
-
-    auto *hideButton = new QPushButton(
-        style()->standardIcon(QStyle::SP_TitleBarMinButton),
-        QStringLiteral("Nascondi"),
-        central);
-    hideButton->setCursor(Qt::PointingHandCursor);
-    hideButton->setStyleSheet(footerButtonStyle);
-    connect(hideButton, &QPushButton::clicked,
-            this, &QWidget::hide);
+    m_quitButton = new QPushButton(QStringLiteral("Esci"), cardWidget);
+    m_quitButton->setIconSize(QSize(13, 13));
+    m_quitButton->setFocusPolicy(Qt::NoFocus);
+    m_quitButton->setCursor(Qt::PointingHandCursor);
+    m_quitButton->setToolTip(QStringLiteral("Chiudi completamente (Ctrl+Q)"));
+    m_quitButton->setStyleSheet(QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 8px;"
+        "    padding: 4px 10px;"
+        "    font-size: 11.5px;"
+        "    font-weight: 600;"
+        "    color: palette(mid);"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(220, 53, 69, 0.14);"
+        "    color: #e05260;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(220, 53, 69, 0.24);"
+        "}"));
 
     auto *bottomLayout = new QHBoxLayout;
+    bottomLayout->setSpacing(4);
     bottomLayout->addWidget(m_refreshButton);
-    bottomLayout->addWidget(m_muteButton);
-    bottomLayout->addWidget(hideButton);
+    bottomLayout->addWidget(m_hideButton);
     bottomLayout->addStretch();
-    bottomLayout->addWidget(quitButton);
+    bottomLayout->addWidget(m_quitButton);
+
+    // --- ASSEMBLAGGIO LAYOUT ---
+    mainLayout->addLayout(headerLayout);
+    mainLayout->addSpacing(12);
+    mainLayout->addLayout(contentLayout);
+    mainLayout->addSpacing(12);
+    mainLayout->addLayout(progressLayout);
+    mainLayout->addSpacing(6);
+    mainLayout->addLayout(buttonsLayout);
     mainLayout->addSpacing(8);
+    mainLayout->addLayout(volumeLayout);
+    mainLayout->addSpacing(8);
+    mainLayout->addWidget(divider);
+    mainLayout->addSpacing(6);
     mainLayout->addLayout(bottomLayout);
 
-    setCentralWidget(central);
-
+    // Connessioni segnali
     connect(m_playerSelector, &QComboBox::currentIndexChanged,
             this, &MediaController::updatePlayerView);
     connect(m_previousButton, &QPushButton::clicked,
@@ -755,6 +1091,28 @@ MediaController::MediaController(QWidget *parent)
             this, [this]() { callPlayer(QStringLiteral("PlayPause")); });
     connect(m_nextButton, &QPushButton::clicked,
             this, [this]() { callPlayer(QStringLiteral("Next")); });
+    connect(m_muteButton, &QPushButton::clicked,
+            this, &MediaController::toggleMute);
+    connect(m_hideButton, &QPushButton::clicked,
+            this, &QWidget::hide);
+    connect(m_quitButton, &QPushButton::clicked,
+            qApp, &QApplication::quit);
+
+    connect(m_refreshButton, &QPushButton::clicked,
+            this, [this]() {
+                m_refreshButton->setEnabled(false);
+                m_refreshButton->setText(QStringLiteral("Aggiornamento..."));
+
+                QTimer::singleShot(0, this, [this]() {
+                    refreshCurrentPlayer();
+
+                    QTimer::singleShot(350, this, [this]() {
+                        m_refreshButton->setText(QStringLiteral("Aggiorna"));
+                        m_refreshButton->setEnabled(true);
+                    });
+                });
+            });
+
     m_fastSeekTimer = new QTimer(this);
     m_fastSeekTimer->setInterval(300);
     connect(m_fastSeekTimer, &QTimer::timeout,
@@ -797,8 +1155,7 @@ MediaController::MediaController(QWidget *parent)
     });
     connect(m_volumeSlider, &QSlider::valueChanged,
             this, [this](int value) {
-                m_volumeLabel->setText(
-                    QStringLiteral("%1%").arg(value));
+                m_volumeLabel->setText(QStringLiteral("%1%").arg(value));
 
                 if (!m_updatingVolume && !m_volumeSlider->isSliderDown())
                     setPlayerVolume(value / 100.0);
@@ -827,8 +1184,119 @@ MediaController::MediaController(QWidget *parent)
             });
     m_trayIcon->show();
 
+    applyDynamicIcons();
     refreshPlayers();
     updatePlayerView();
+}
+
+void MediaController::applyDynamicIcons()
+{
+    const qreal dpr = devicePixelRatioF();
+    const QColor textCol = palette().color(QPalette::Text);
+    const QColor midCol = palette().color(QPalette::Mid);
+    const QColor accentTextCol = palette().color(QPalette::HighlightedText);
+
+    m_rewindButton->setIcon(drawMediaGlyph(MediaGlyph::Rewind, textCol, 18, dpr));
+    m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, textCol, 20, dpr));
+    m_nextButton->setIcon(drawMediaGlyph(MediaGlyph::Next, textCol, 20, dpr));
+    m_fastForwardButton->setIcon(drawMediaGlyph(MediaGlyph::FastForward, textCol, 18, dpr));
+
+    m_playPauseButton->setIcon(drawMediaGlyph(
+        m_isPlaying ? MediaGlyph::Pause : MediaGlyph::Play,
+        accentTextCol,
+        24,
+        dpr));
+
+    m_muteButton->setIcon(drawMediaGlyph(
+        m_isMuted ? MediaGlyph::VolumeMuted : MediaGlyph::VolumeHigh,
+        m_isMuted ? QColor(QStringLiteral("#e05260")) : textCol,
+        17,
+        dpr));
+
+    m_refreshButton->setIcon(drawMediaGlyph(MediaGlyph::Refresh, midCol, 13, dpr));
+    m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, midCol, 13, dpr));
+    m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, midCol, 13, dpr));
+}
+
+void MediaController::updateSelectorStyle(bool multiplePlayers)
+{
+    m_playerSelector->setStyleSheet(QStringLiteral(
+        "QComboBox {"
+        "    background: rgba(128, 128, 128, 0.14);"
+        "    border: 1px solid rgba(128, 128, 128, 0.16);"
+        "    border-radius: 13px;"
+        "    padding: 3px %1px 3px 12px;"
+        "    font-size: 12px;"
+        "    font-weight: 700;"
+        "    color: palette(text);"
+        "}"
+        "QComboBox:hover {"
+        "    background: rgba(128, 128, 128, 0.22);"
+        "}"
+        "QComboBox:disabled {"
+        "    color: palette(text);"
+        "    background: rgba(128, 128, 128, 0.12);"
+        "}"
+        "QComboBox::drop-down {"
+        "    border: none;"
+        "    width: %2px;"
+        "}"
+        "QComboBox QAbstractItemView {"
+        "    background-color: palette(base);"
+        "    color: palette(text);"
+        "    border: 1px solid rgba(128, 128, 128, 0.32);"
+        "    border-radius: 10px;"
+        "    padding: 4px;"
+        "    selection-background-color: palette(highlight);"
+        "    selection-color: palette(highlighted-text);"
+        "    outline: none;"
+        "}")
+        .arg(multiplePlayers ? 22 : 12)
+        .arg(multiplePlayers ? 20 : 0));
+}
+
+void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
+{
+    if (!hasPlayer) {
+        m_statusBadge->setText(QStringLiteral("Nessun lettore"));
+        m_statusBadge->setStyleSheet(QStringLiteral(
+            "font-size: 10.5px;"
+            "font-weight: 600;"
+            "color: palette(mid);"
+            "background: rgba(128, 128, 128, 0.12);"
+            "border-radius: 10px;"
+            "padding: 3px 9px;"));
+        return;
+    }
+
+    if (status == QStringLiteral("Playing")) {
+        m_statusBadge->setText(QStringLiteral("● In riproduzione"));
+        m_statusBadge->setStyleSheet(QStringLiteral(
+            "font-size: 10.5px;"
+            "font-weight: 700;"
+            "color: palette(highlight);"
+            "background: rgba(128, 128, 128, 0.13);"
+            "border-radius: 10px;"
+            "padding: 3px 9px;"));
+    } else if (status == QStringLiteral("Paused")) {
+        m_statusBadge->setText(QStringLiteral("❚❚ In pausa"));
+        m_statusBadge->setStyleSheet(QStringLiteral(
+            "font-size: 10.5px;"
+            "font-weight: 600;"
+            "color: palette(text);"
+            "background: rgba(128, 128, 128, 0.13);"
+            "border-radius: 10px;"
+            "padding: 3px 9px;"));
+    } else {
+        m_statusBadge->setText(QStringLiteral("■ Fermo"));
+        m_statusBadge->setStyleSheet(QStringLiteral(
+            "font-size: 10.5px;"
+            "font-weight: 600;"
+            "color: palette(mid);"
+            "background: rgba(128, 128, 128, 0.12);"
+            "border-radius: 10px;"
+            "padding: 3px 9px;"));
+    }
 }
 
 bool MediaController::event(QEvent *event)
@@ -844,6 +1312,49 @@ bool MediaController::event(QEvent *event)
     return result;
 }
 
+void MediaController::changeEvent(QEvent *event)
+{
+    QMainWindow::changeEvent(event);
+
+    if (event->type() == QEvent::PaletteChange ||
+        event->type() == QEvent::StyleChange) {
+        m_lastArtworkKey.clear();
+        applyDynamicIcons();
+        updatePlayerView();
+    }
+}
+
+void MediaController::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        m_draggingWindow = true;
+        m_dragOffset = event->globalPosition().toPoint() - frameGeometry().topLeft();
+        event->accept();
+        return;
+    }
+    QMainWindow::mousePressEvent(event);
+}
+
+void MediaController::mouseMoveEvent(QMouseEvent *event)
+{
+    if (m_draggingWindow && (event->buttons() & Qt::LeftButton)) {
+        move(event->globalPosition().toPoint() - m_dragOffset);
+        event->accept();
+        return;
+    }
+    QMainWindow::mouseMoveEvent(event);
+}
+
+void MediaController::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton && m_draggingWindow) {
+        m_draggingWindow = false;
+        event->accept();
+        return;
+    }
+    QMainWindow::mouseReleaseEvent(event);
+}
+
 QString MediaController::currentService() const
 {
     return m_playerSelector->currentData().toString();
@@ -853,6 +1364,7 @@ void MediaController::refreshPlayers()
 {
     const QString selected = currentService();
     const QStringList services = mprisServices();
+
     m_playerSelector->setVisible(!services.isEmpty());
 
     QStringList currentItems;
@@ -869,49 +1381,26 @@ void MediaController::refreshPlayers()
     m_playerSelector->clear();
 
     for (const QString &service : services) {
-        const QString name =
-            service.mid(QStringLiteral("org.mpris.MediaPlayer2.").length());
-        m_playerSelector->addItem(playerIcon(service), name, service);
+        QString label = formatPlayerDisplayName(service);
+        if (multiplePlayers)
+            label += QStringLiteral("  ▾");
+        m_playerSelector->addItem(playerIcon(service), label, service);
     }
 
     int selectedIndex = m_playerSelector->findData(selected);
 
-    // Se non abbiamo ancora un lettore selezionato, preferiamo Elisa.
-    if (selectedIndex < 0) {
+    if (selectedIndex < 0)
         selectedIndex = m_playerSelector->findData(QStringLiteral("org.mpris.MediaPlayer2.elisa"));
-    }
 
-    // Se Elisa non è disponibile, scegliamo il primo lettore trovato.
-    if (selectedIndex < 0 && m_playerSelector->count() > 0) selectedIndex = 0;
+    if (selectedIndex < 0 && m_playerSelector->count() > 0)
+        selectedIndex = 0;
 
-    if (selectedIndex >= 0) m_playerSelector->setCurrentIndex(selectedIndex);
+    if (selectedIndex >= 0)
+        m_playerSelector->setCurrentIndex(selectedIndex);
 
     m_playerSelector->blockSignals(false);
 
-    m_playerSelector->setStyleSheet(QStringLiteral(
-        "QComboBox {"
-        "background: rgba(128, 128, 128, 0.15);"
-        "border-radius: 14px;"
-        "padding: 4px 16px;"
-        "font-weight: 600;"
-        "color: palette(text);"
-        "}"
-        "QComboBox:disabled {"
-        "color: palette(text);"
-        "}"
-        "QComboBox::drop-down {"
-        "border: none;"
-        "width: %1px;"
-        "}"
-        "QComboBox QAbstractItemView {"
-        "background-color: palette(base);"
-        "color: palette(text);"
-        "border: 1px solid rgba(128, 128, 128, 0.3);"
-        "border-radius: 8px;"
-        "selection-background-color: palette(highlight);"
-        "selection-color: palette(highlighted-text);"
-        "outline: none;"
-        "}").arg(multiplePlayers ? 24 : 0));
+    updateSelectorStyle(multiplePlayers);
     m_playerSelector->setEnabled(multiplePlayers);
     m_playerSelector->setCursor(
         multiplePlayers ? Qt::PointingHandCursor : Qt::ArrowCursor);
@@ -926,23 +1415,32 @@ void MediaController::refreshCurrentPlayer()
 void MediaController::updatePlayerView()
 {
     const QString service = currentService();
-
+    const int detailsMaxWidth = 264;
 
     if (service.isEmpty()) {
-        m_titleLabel->setText(QStringLiteral("No MPRIS player found"));
-        m_artistLabel->clear();
+        updateStatusBadge(QString(), false);
+        m_titleLabel->setText(QStringLiteral("Nessun lettore MPRIS attivo"));
+        m_artistLabel->setText(QStringLiteral("Avvia un player per iniziare"));
         m_technicalLabel->clear();
-        m_artworkLabel->setPixmap({});
-        m_artworkLabel->setText(QStringLiteral("No artwork"));
-        m_timeLabel->clear();
+        m_technicalLabel->hide();
+        updateArtwork({});
+        m_timeLabel->setText(QStringLiteral("--:--"));
+        m_durationLabel->setText(QStringLiteral("--:--"));
+        m_positionSlider->setEnabled(false);
+        if (!m_positionSlider->isSliderDown()) {
+            m_updatingSlider = true;
+            m_positionSlider->setValue(0);
+            m_updatingSlider = false;
+        }
         m_updatingVolume = true;
         m_volumeSlider->setValue(0);
         m_volumeSlider->setEnabled(false);
         m_volumeLabel->setText(QStringLiteral("--"));
         m_updatingVolume = false;
+        m_isPlaying = false;
+        m_isMuted = false;
+        applyDynamicIcons();
         m_muteButton->setEnabled(false);
-        m_muteButton->setIcon(style()->standardIcon(QStyle::SP_MediaVolume));
-        m_muteButton->setText(QStringLiteral("Audio"));
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
@@ -958,36 +1456,35 @@ void MediaController::updatePlayerView()
     const QVariant volume = player.property("Volume");
     const bool canSeek = player.property("CanSeek").toBool();
 
+    updateStatusBadge(status, true);
+
     m_rewindButton->setEnabled(canSeek);
     m_fastForwardButton->setEnabled(canSeek);
 
     const bool volumeAvailable = volume.isValid();
     const bool muted = volumeAvailable && volume.toDouble() <= 0.001;
+    const bool playing = (status == QStringLiteral("Playing"));
+
+    const bool iconStateChanged = (m_isPlaying != playing) || (m_isMuted != muted);
+    m_isPlaying = playing;
+    m_isMuted = muted;
+    if (iconStateChanged)
+        applyDynamicIcons();
+
     m_muteButton->setEnabled(volumeAvailable);
-    m_muteButton->setIcon(style()->standardIcon(
-        muted
-            ? QStyle::SP_MediaVolumeMuted
-            : QStyle::SP_MediaVolume));
-    m_muteButton->setText(
-        muted ? QStringLiteral("Muto")
-              : QStringLiteral("Audio"));
 
     if (!m_volumeSlider->isSliderDown()) {
         m_updatingVolume = true;
 
         if (volumeAvailable) {
-            double currentVolume =
-                qBound(0.0, volume.toDouble(), 1.0);
-
+            double currentVolume = qBound(0.0, volume.toDouble(), 1.0);
             if (currentVolume >= 0.99)
                 currentVolume = 1.0;
 
             const int volumePercent = qRound(currentVolume * 100.0);
-
             m_volumeSlider->setValue(volumePercent);
             m_volumeSlider->setEnabled(true);
-            m_volumeLabel->setText(
-                QStringLiteral("%1%").arg(volumePercent));
+            m_volumeLabel->setText(QStringLiteral("%1%").arg(volumePercent));
         } else {
             m_volumeSlider->setEnabled(false);
             m_volumeLabel->setText(QStringLiteral("--"));
@@ -999,17 +1496,12 @@ void MediaController::updatePlayerView()
     const qint64 position = playerPosition(player);
     const qint64 duration = dbusInteger(data.value("mpris:length"));
 
-    // Aggiorna il tempo e la barra di avanzamento.
     if (duration > 0) {
-        const qint64 boundedPosition =
-            qBound<qint64>(0, position, duration);
+        const qint64 boundedPosition = qBound<qint64>(0, position, duration);
 
-        m_timeLabel->setText(
-            formatTime(boundedPosition) +
-            QStringLiteral(" / ") +
-            formatTime(duration));
+        m_timeLabel->setText(formatTime(boundedPosition));
+        m_durationLabel->setText(formatTime(duration));
 
-        // Non modificare la barra mentre l'utente la trascina.
         if (!m_positionSlider->isSliderDown()) {
             const int sliderPosition = qRound(
                 static_cast<double>(boundedPosition) * 1000.0 /
@@ -1022,7 +1514,8 @@ void MediaController::updatePlayerView()
 
         m_positionSlider->setEnabled(canSeek);
     } else {
-        m_timeLabel->setText(QStringLiteral("--:-- / --:--"));
+        m_timeLabel->setText(QStringLiteral("--:--"));
+        m_durationLabel->setText(QStringLiteral("--:--"));
         m_positionSlider->setEnabled(false);
 
         if (!m_positionSlider->isSliderDown()) {
@@ -1031,6 +1524,10 @@ void MediaController::updatePlayerView()
             m_updatingSlider = false;
         }
     }
+
+    QString title = firstString(data.value("xesam:title"));
+    if (title.isEmpty())
+        title = QStringLiteral("Nessun brano in riproduzione");
 
     QString artist = firstString(data.value("xesam:artist"));
     QString album = firstString(data.value("xesam:album"));
@@ -1046,18 +1543,22 @@ void MediaController::updatePlayerView()
             album = fileMetadata.second;
     }
 
-    m_titleLabel->setText(firstString(data.value("xesam:title")));
+    QString subtitle;
     if (!artist.isEmpty() && !album.isEmpty())
-        m_artistLabel->setText(
-            artist + QStringLiteral(" · ") + album);
+        subtitle = artist + QStringLiteral("  ·  ") + album;
     else
-        m_artistLabel->setText(artist.isEmpty() ? album : artist);
-    m_technicalLabel->setText(technicalMetadata(data));
+        subtitle = artist.isEmpty() ? album : artist;
+
+    m_titleLabel->setText(elideMultiline(title, m_titleLabel->font(), detailsMaxWidth, 2));
+    m_artistLabel->setText(elideMultiline(subtitle, m_artistLabel->font(), detailsMaxWidth, 1));
+    m_artistLabel->setVisible(!subtitle.isEmpty());
+
+    const QString tech = technicalMetadata(data);
+    m_technicalLabel->setText(elideMultiline(tech, m_technicalLabel->font(), detailsMaxWidth - 14, 1));
+    m_technicalLabel->setVisible(!tech.isEmpty());
+
     updateArtwork(data);
-    m_playPauseButton->setIcon(style()->standardIcon(
-        status == QStringLiteral("Playing")
-            ? QStyle::SP_MediaPause
-            : QStyle::SP_MediaPlay));
+
     m_playPauseButton->setEnabled(true);
     m_previousButton->setEnabled(true);
     m_nextButton->setEnabled(true);
@@ -1083,15 +1584,15 @@ QString MediaController::technicalMetadata(const QVariantMap &data) const
         firstString(data.value(QStringLiteral("mpris:audioChannels")));
 
     if (!audioCodec.isEmpty())
-        values.append(audioCodec);
+        values.append(audioCodec.toUpper());
     if (!videoCodec.isEmpty())
-        values.append(videoCodec);
+        values.append(videoCodec.toUpper());
     if (!bitrate.isEmpty())
         values.append(bitrate + QStringLiteral(" kbps"));
     if (!videoBitrate.isEmpty())
         values.append(videoBitrate + QStringLiteral(" kbps"));
     if (!videoWidth.isEmpty() && !videoHeight.isEmpty())
-        values.append(videoWidth + QStringLiteral("x") + videoHeight);
+        values.append(videoWidth + QStringLiteral("×") + videoHeight);
     if (!channels.isEmpty())
         values.append(channels + QStringLiteral(" ch"));
 
@@ -1100,14 +1601,23 @@ QString MediaController::technicalMetadata(const QVariantMap &data) const
 
 void MediaController::updateArtwork(const QVariantMap &data)
 {
-    QPixmap artwork;
     const QString artUrlValue =
         data.value(QStringLiteral("mpris:artUrl")).toString();
+    const QString cacheKey = artUrlValue.isEmpty()
+        ? QStringLiteral("__empty__")
+        : artUrlValue;
+
+    if (cacheKey == m_lastArtworkKey && !m_cachedArtwork.isNull()) {
+        m_artworkLabel->setPixmap(m_cachedArtwork);
+        return;
+    }
+
+    QPixmap artwork;
     const QUrl artUrl(artUrlValue);
 
-    if (artUrl.isLocalFile())
+    if (artUrl.isLocalFile()) {
         artwork.load(artUrl.toLocalFile());
-    else if (artUrlValue.startsWith(QStringLiteral("data:"))) {
+    } else if (artUrlValue.startsWith(QStringLiteral("data:"))) {
         const qsizetype separator = artUrlValue.indexOf(QLatin1Char(','));
 
         if (separator > 0) {
@@ -1124,20 +1634,13 @@ void MediaController::updateArtwork(const QVariantMap &data)
         }
     }
 
-    if (artwork.isNull()) {
-        m_artworkLabel->setPixmap(
-            QIcon::fromTheme(QStringLiteral("multimedia-player"))
-                .pixmap(96, 96));
-        m_artworkLabel->setText(QString());
-        return;
-    }
-
-    m_artworkLabel->setText(QString());
-    m_artworkLabel->setPixmap(
-        artwork.scaled(
-            m_artworkLabel->size(),
-            Qt::KeepAspectRatio,
-            Qt::SmoothTransformation));
+    m_lastArtworkKey = cacheKey;
+    m_cachedArtwork = makeRoundedArtwork(
+        artwork,
+        QSize(kArtworkSize, kArtworkSize),
+        kArtworkRadius,
+        devicePixelRatioF());
+    m_artworkLabel->setPixmap(m_cachedArtwork);
 }
 
 QIcon MediaController::playerIcon(const QString &service) const
@@ -1145,6 +1648,7 @@ QIcon MediaController::playerIcon(const QString &service) const
     QString iconName =
         service.mid(QStringLiteral("org.mpris.MediaPlayer2.").length())
             .toLower();
+    iconName.remove(QRegularExpression(QStringLiteral("\\.instance.*$")));
     iconName.replace(
         QRegularExpression(QStringLiteral("[^a-z0-9_-]")),
         QString());

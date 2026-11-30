@@ -17,6 +17,11 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Redesign the controller as a rounded, shadowed card with theme-aware vector
+  controls, rounded artwork, and a live playback-status badge.
+- Reorganize playback and volume controls, keep the window fixed-size, and
+  elide long titles to prevent layout expansion.
+- Refresh artwork and custom icons when the system theme changes.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long
