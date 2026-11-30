@@ -12,6 +12,8 @@ All notable changes to this project are documented in this file.
   that reflect whether the player is muted.
 - Add a manual player refresh button with temporary update feedback.
 - Add a button to hide the controller window without quitting the application.
+- Add rewind and fast-forward buttons that seek 5 seconds on click and
+  continuously while held.
 
 ## [2.1.4] - 2026-11-28
 
