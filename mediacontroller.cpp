@@ -1051,7 +1051,7 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(headerLayout);
     mainLayout->addSpacing(12);
     mainLayout->addLayout(contentLayout);
-    mainLayout->addSpacing(20);
+    mainLayout->addSpacing(30);
     mainLayout->addLayout(progressLayout);
     mainLayout->addSpacing(6);
     mainLayout->addLayout(buttonsLayout);
