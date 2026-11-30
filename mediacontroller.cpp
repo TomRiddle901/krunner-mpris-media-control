@@ -579,6 +579,7 @@ MediaController::MediaController(QWidget *parent)
     m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
     m_titleLabel->setStyleSheet(
         QStringLiteral("font-size: 20px; font-weight: 800;"));
+    m_titleLabel->setWordWrap(true);
     m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
     m_artistLabel->setStyleSheet(QStringLiteral(
         "font-size: 14px; color: palette(text); font-weight: 500;"));
@@ -686,20 +687,44 @@ MediaController::MediaController(QWidget *parent)
     connect(m_muteButton, &QPushButton::clicked,
             this, &MediaController::toggleMute);
 
+    const QString footerButtonStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 8px;"
+        "    padding: 6px 10px;"
+        "    color: palette(text);"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(128, 128, 128, 0.15);"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.25);"
+        "}"
+        "QPushButton:disabled {"
+        "    color: palette(mid);"
+        "}");
+    m_muteButton->setStyleSheet(footerButtonStyle);
+
     m_refreshButton = new QPushButton(
         style()->standardIcon(QStyle::SP_BrowserReload),
         QStringLiteral("Aggiorna"),
         central);
     m_refreshButton->setCursor(Qt::PointingHandCursor);
+    m_refreshButton->setStyleSheet(footerButtonStyle);
     connect(m_refreshButton, &QPushButton::clicked,
             this, [this]() {
                 m_refreshButton->setEnabled(false);
                 m_refreshButton->setText(QStringLiteral("Aggiornamento..."));
 
-                refreshCurrentPlayer();
+                QTimer::singleShot(0, this, [this]() {
+                    refreshCurrentPlayer();
 
-                m_refreshButton->setText(QStringLiteral("Aggiorna"));
-                m_refreshButton->setEnabled(true);
+                    QTimer::singleShot(300, this, [this]() {
+                        m_refreshButton->setText(QStringLiteral("Aggiorna"));
+                        m_refreshButton->setEnabled(true);
+                    });
+                });
             });
 
     auto *hideButton = new QPushButton(
@@ -707,6 +732,7 @@ MediaController::MediaController(QWidget *parent)
         QStringLiteral("Nascondi"),
         central);
     hideButton->setCursor(Qt::PointingHandCursor);
+    hideButton->setStyleSheet(footerButtonStyle);
     connect(hideButton, &QPushButton::clicked,
             this, &QWidget::hide);
 
@@ -827,6 +853,7 @@ void MediaController::refreshPlayers()
 {
     const QString selected = currentService();
     const QStringList services = mprisServices();
+    m_playerSelector->setVisible(!services.isEmpty());
 
     QStringList currentItems;
     for (int i = 0; i < m_playerSelector->count(); ++i)
