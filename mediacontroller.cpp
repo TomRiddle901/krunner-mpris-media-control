@@ -667,13 +667,21 @@ MediaController::MediaController(QWidget *parent)
     connect(m_muteButton, &QPushButton::clicked,
             this, &MediaController::toggleMute);
 
-    auto *refreshButton = new QPushButton(
+    m_refreshButton = new QPushButton(
         style()->standardIcon(QStyle::SP_BrowserReload),
         QStringLiteral("Aggiorna"),
         central);
-    refreshButton->setCursor(Qt::PointingHandCursor);
-    connect(refreshButton, &QPushButton::clicked,
-            this, &MediaController::refreshPlayers);
+    m_refreshButton->setCursor(Qt::PointingHandCursor);
+    connect(m_refreshButton, &QPushButton::clicked,
+            this, [this]() {
+                m_refreshButton->setEnabled(false);
+                m_refreshButton->setText(QStringLiteral("Aggiornamento..."));
+
+                refreshCurrentPlayer();
+
+                m_refreshButton->setText(QStringLiteral("Aggiorna"));
+                m_refreshButton->setEnabled(true);
+            });
 
     auto *hideButton = new QPushButton(
         style()->standardIcon(QStyle::SP_TitleBarMinButton),
@@ -684,7 +692,7 @@ MediaController::MediaController(QWidget *parent)
             this, &QWidget::hide);
 
     auto *bottomLayout = new QHBoxLayout;
-    bottomLayout->addWidget(refreshButton);
+    bottomLayout->addWidget(m_refreshButton);
     bottomLayout->addWidget(m_muteButton);
     bottomLayout->addWidget(hideButton);
     bottomLayout->addStretch();
