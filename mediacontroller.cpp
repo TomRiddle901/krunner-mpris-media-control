@@ -44,7 +44,6 @@
 #include <QStyleOptionSlider>
 #include <QSystemTrayIcon>
 #include <QTimer>
-#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVariantMap>
@@ -1009,34 +1008,38 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(220, 53, 69, 0.24);"
         "}"));
 
-    m_moreButton = new QToolButton(cardWidget);
+    m_moreButton = new QPushButton(cardWidget);
     m_moreButton->setFixedSize(28, 28);
     m_moreButton->setIconSize(QSize(16, 16));
     m_moreButton->setFocusPolicy(Qt::NoFocus);
     m_moreButton->setCursor(Qt::PointingHandCursor);
     m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
-    m_moreButton->setPopupMode(QToolButton::InstantPopup);
     m_moreButton->setStyleSheet(QStringLiteral(
-        "QToolButton {"
+        "QPushButton {"
         "    background: transparent;"
         "    border: none;"
         "    border-radius: 8px;"
         "    padding: 5px;"
         "}"
-        "QToolButton:hover {"
+        "QPushButton:hover {"
         "    background: rgba(128, 128, 128, 0.14);"
         "}"
-        "QToolButton:pressed {"
+        "QPushButton:pressed {"
         "    background: rgba(128, 128, 128, 0.24);"
         "}"));
     auto *moreMenu = new QMenu(m_moreButton);
     m_refreshAction = moreMenu->addAction(QStringLiteral("Aggiorna"));
     m_refreshAction->setToolTip(QStringLiteral("Aggiorna player e metadati (Ctrl+R)"));
-    m_moreButton->setMenu(moreMenu);
+    connect(m_moreButton, &QPushButton::clicked, this, [this, moreMenu]() {
+        QPoint menuPosition = m_moreButton->mapToGlobal(
+            QPoint(m_moreButton->width(), m_moreButton->height()));
+        menuPosition.rx() -= moreMenu->sizeHint().width();
+        moreMenu->popup(menuPosition);
+    });
 
+    headerLayout->addWidget(m_moreButton, 0, Qt::AlignVCenter);
     headerLayout->addWidget(m_hideButton, 0, Qt::AlignVCenter);
     headerLayout->addWidget(m_quitButton, 0, Qt::AlignVCenter);
-    headerLayout->addWidget(m_moreButton, 0, Qt::AlignVCenter);
 
     // --- ASSEMBLAGGIO LAYOUT ---
     mainLayout->addLayout(headerLayout);
@@ -1222,17 +1225,17 @@ void MediaController::applyThemeStyles()
         "}").arg(accentSubtle, accentBorder, accentHover));
 
     const QString headerActionStyle = QStringLiteral(
-        "QPushButton, QToolButton {"
+        "QPushButton {"
         "    background: transparent;"
         "    border: none;"
         "    border-radius: 8px;"
         "    padding: 5px;"
         "    color: %1;"
         "}"
-        "QPushButton:hover, QToolButton:hover {"
+        "QPushButton:hover {"
         "    background: rgba(128, 128, 128, 0.16);"
         "}"
-        "QPushButton:pressed, QToolButton:pressed {"
+        "QPushButton:pressed {"
         "    background: rgba(128, 128, 128, 0.26);"
         "}").arg(mutedRgba);
     m_hideButton->setStyleSheet(headerActionStyle);
