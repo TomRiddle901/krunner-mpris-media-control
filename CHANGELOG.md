@@ -24,8 +24,8 @@ All notable changes to this project are documented in this file.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
-- Place Previous/Next at the outer edges and Rewind/Fast Forward inside beside
-  Play/Pause.
+- Center the full transport group in the order Rewind, Previous, Play/Pause,
+  Next and Fast Forward.
 - Keep Mute hidden and restore Refresh, Hide and Quit in the footer.
 - Add a 12 px top margin to the playback progress layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
