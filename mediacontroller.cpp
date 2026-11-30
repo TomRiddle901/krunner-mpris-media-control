@@ -894,13 +894,16 @@ MediaController::MediaController(QWidget *parent)
     m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
 
     auto *buttonsLayout = new QHBoxLayout;
-    buttonsLayout->setSpacing(10);
+    buttonsLayout->setSpacing(0);
+    buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
     buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addSpacing(15);
     buttonsLayout->addWidget(m_playPauseButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addSpacing(15);
+    buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
     buttonsLayout->addStretch(1);
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
