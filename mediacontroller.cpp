@@ -788,7 +788,7 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel = new QLabel(cardWidget);
     m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_artistLabel->setStyleSheet(QStringLiteral(
-        "font-size: 13px; font-weight: 500; color: palette(text); opacity: 0.85;"));
+        "font-size: 13px; font-weight: 500; color: palette(mid);"));
 
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
