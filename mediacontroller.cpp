@@ -659,7 +659,16 @@ MediaController::MediaController(QWidget *parent)
     connect(quitButton, &QPushButton::clicked,
             qApp, &QApplication::quit);
 
+    auto *muteButton = new QPushButton(
+        style()->standardIcon(QStyle::SP_MediaVolumeMuted),
+        QStringLiteral("Mute"),
+        central);
+    muteButton->setCursor(Qt::PointingHandCursor);
+    connect(muteButton, &QPushButton::clicked,
+            this, &MediaController::toggleMute);
+
     auto *bottomLayout = new QHBoxLayout;
+    bottomLayout->addWidget(muteButton);
     bottomLayout->addStretch();
     bottomLayout->addWidget(quitButton);
     mainLayout->addSpacing(8);

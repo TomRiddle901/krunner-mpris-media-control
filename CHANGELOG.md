@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.1.5] - 2026-11-30
+
+### Added
+
+- Add a Mute button to the controller footer, using the existing mute toggle
+  behavior.
+
 ## [2.1.4] - 2026-11-28
 
 ### Changed
