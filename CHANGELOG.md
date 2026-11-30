@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file.
 - Refresh artwork and custom icons when the system theme changes.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
+- Style the play/pause button with a theme-accent outline and icon.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long

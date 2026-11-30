@@ -887,28 +887,8 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(128, 128, 128, 0.28);"
         "}");
 
-    const QString primaryTransportStyle = QStringLiteral(
-        "QPushButton {"
-        "    background-color: palette(highlight);"
-        "    border: none;"
-        "    border-radius: 23px;"
-        "    min-width: 46px; max-width: 46px;"
-        "    min-height: 46px; max-height: 46px;"
-        "}"
-        "QPushButton:hover {"
-        "    background-color: palette(highlight);"
-        "    border: 2px solid rgba(255, 255, 255, 0.28);"
-        "}"
-        "QPushButton:pressed {"
-        "    background-color: palette(dark);"
-        "}"
-        "QPushButton:disabled {"
-        "    background-color: rgba(128, 128, 128, 0.25);"
-        "}");
-
     m_rewindButton->setStyleSheet(secondaryTransportStyle);
     m_previousButton->setStyleSheet(secondaryTransportStyle);
-    m_playPauseButton->setStyleSheet(primaryTransportStyle);
     m_nextButton->setStyleSheet(secondaryTransportStyle);
     m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
 
@@ -1216,6 +1196,31 @@ void MediaController::applyThemeStyles()
         "border-radius: 6px;"
         "padding: 2px 7px;").arg(mutedRgba));
 
+    const QColor accent = palette().color(QPalette::Highlight);
+    const QString accentSubtle = QStringLiteral("rgba(%1, %2, %3, 0.15)")
+                                     .arg(accent.red()).arg(accent.green()).arg(accent.blue());
+    const QString accentHover = QStringLiteral("rgba(%1, %2, %3, 0.25)")
+                                    .arg(accent.red()).arg(accent.green()).arg(accent.blue());
+    const QString accentBorder = QStringLiteral("rgba(%1, %2, %3, 0.45)")
+                                     .arg(accent.red()).arg(accent.green()).arg(accent.blue());
+
+    m_playPauseButton->setStyleSheet(QStringLiteral(
+        "QPushButton {"
+        "    background: rgba(128, 128, 128, 0.08);"
+        "    border: 1px solid rgba(128, 128, 128, 0.15);"
+        "    border-radius: 23px;"
+        "    min-width: 46px; max-width: 46px;"
+        "    min-height: 46px; max-height: 46px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: %1;"
+        "    border-color: %2;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: %3;"
+        "    border-color: %2;"
+        "}").arg(accentSubtle, accentBorder, accentHover));
+
     const QString footerButtonStyle = QStringLiteral(
         "QPushButton {"
         "    background: rgba(128, 128, 128, 0.08);"
@@ -1270,7 +1275,7 @@ void MediaController::applyDynamicIcons()
     const qreal dpr = devicePixelRatioF();
     const QColor fg = palette().color(QPalette::WindowText);
     const QColor mutedIconCol(fg.red(), fg.green(), fg.blue(), 200);
-    const QColor accentTextCol = palette().color(QPalette::HighlightedText);
+    const QColor accentCol = palette().color(QPalette::Highlight);
 
     m_rewindButton->setIcon(drawMediaGlyph(MediaGlyph::Rewind, fg, 18, dpr));
     m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, fg, 20, dpr));
@@ -1279,7 +1284,7 @@ void MediaController::applyDynamicIcons()
 
     m_playPauseButton->setIcon(drawMediaGlyph(
         m_isPlaying ? MediaGlyph::Pause : MediaGlyph::Play,
-        accentTextCol,
+        accentCol,
         24,
         dpr));
 
