@@ -1,6 +1,7 @@
 #include "mediacontroller.h"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QApplication>
 #include <QColor>
 #include <QComboBox>
@@ -17,7 +18,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFontMetrics>
-#include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QHash>
@@ -44,6 +44,7 @@
 #include <QStyleOptionSlider>
 #include <QSystemTrayIcon>
 #include <QTimer>
+#include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVariantMap>
@@ -62,6 +63,7 @@ enum class MediaGlyph {
     Refresh,
     Minimize,
     Quit,
+    More,
     ChevronDown
 };
 
@@ -215,6 +217,13 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
         const qreal m = s * 0.27;
         painter.drawLine(QPointF(m, m), QPointF(s - m, s - m));
         painter.drawLine(QPointF(s - m, m), QPointF(m, s - m));
+        break;
+    }
+    case MediaGlyph::More: {
+        painter.setPen(Qt::NoPen);
+        const qreal radius = s * 0.08;
+        for (const qreal y : {s * 0.22, c, s * 0.78})
+            painter.drawEllipse(QPointF(c, y), radius, radius);
         break;
     }
     case MediaGlyph::ChevronDown: {
@@ -763,6 +772,7 @@ MediaController::MediaController(QWidget *parent)
 
     auto *headerLayout = new QHBoxLayout;
     headerLayout->setContentsMargins(0, 0, 0, 0);
+    headerLayout->setSpacing(4);
     headerLayout->addWidget(m_playerSelector, 0, Qt::AlignLeft | Qt::AlignVCenter);
     headerLayout->addStretch();
     headerLayout->addWidget(m_statusBadge, 0, Qt::AlignRight | Qt::AlignVCenter);
@@ -963,53 +973,23 @@ MediaController::MediaController(QWidget *parent)
 
     auto *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(8);
+    volumeLayout->addWidget(m_muteButton);
     volumeLayout->addWidget(m_volumeSlider, 1);
     volumeLayout->addWidget(m_volumeLabel);
 
-    // --- 6. FOOTER ---
-    auto *divider = new QFrame(cardWidget);
-    divider->setFrameShape(QFrame::HLine);
-    divider->setFixedHeight(1);
-    divider->setStyleSheet(QStringLiteral(
-        "background-color: rgba(128, 128, 128, 0.16); border: none;"));
-
-    const QString footerButtonStyle = QStringLiteral(
-        "QPushButton {"
-        "    background: transparent;"
-        "    border: none;"
-        "    border-radius: 8px;"
-        "    padding: 4px 10px;"
-        "    font-size: 11.5px;"
-        "    font-weight: 600;"
-        "    color: palette(mid);"
-        "}"
-        "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.14);"
-        "    color: palette(text);"
-        "}"
-        "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.24);"
-        "}"
-        "QPushButton:disabled {"
-        "    color: rgba(128, 128, 128, 0.45);"
-        "}");
-
-    m_refreshButton = new QPushButton(QStringLiteral("Aggiorna"), cardWidget);
-    m_refreshButton->setIconSize(QSize(13, 13));
-    m_refreshButton->setFocusPolicy(Qt::NoFocus);
-    m_refreshButton->setCursor(Qt::PointingHandCursor);
-    m_refreshButton->setStyleSheet(footerButtonStyle);
-    m_refreshButton->setToolTip(QStringLiteral("Aggiorna player e metadati (Ctrl+R)"));
-
+    // --- 6. AZIONI SECONDARIE ---
     m_hideButton = new QPushButton(QStringLiteral("Nascondi"), cardWidget);
-    m_hideButton->setIconSize(QSize(13, 13));
+    m_hideButton->setText(QString());
+    m_hideButton->setFixedSize(28, 28);
+    m_hideButton->setIconSize(QSize(16, 16));
     m_hideButton->setFocusPolicy(Qt::NoFocus);
     m_hideButton->setCursor(Qt::PointingHandCursor);
-    m_hideButton->setStyleSheet(footerButtonStyle);
     m_hideButton->setToolTip(QStringLiteral("Riduci nella tray (Esc)"));
 
     m_quitButton = new QPushButton(QStringLiteral("Esci"), cardWidget);
-    m_quitButton->setIconSize(QSize(13, 13));
+    m_quitButton->setText(QString());
+    m_quitButton->setFixedSize(28, 28);
+    m_quitButton->setIconSize(QSize(16, 16));
     m_quitButton->setFocusPolicy(Qt::NoFocus);
     m_quitButton->setCursor(Qt::PointingHandCursor);
     m_quitButton->setToolTip(QStringLiteral("Chiudi completamente (Ctrl+Q)"));
@@ -1018,9 +998,7 @@ MediaController::MediaController(QWidget *parent)
         "    background: transparent;"
         "    border: none;"
         "    border-radius: 8px;"
-        "    padding: 4px 10px;"
-        "    font-size: 11.5px;"
-        "    font-weight: 600;"
+        "    padding: 5px;"
         "    color: palette(mid);"
         "}"
         "QPushButton:hover {"
@@ -1031,13 +1009,34 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(220, 53, 69, 0.24);"
         "}"));
 
-    auto *bottomLayout = new QHBoxLayout;
-    bottomLayout->setSpacing(4);
-    bottomLayout->addWidget(m_refreshButton);
-    bottomLayout->addWidget(m_muteButton);
-    bottomLayout->addWidget(m_hideButton);
-    bottomLayout->addStretch();
-    bottomLayout->addWidget(m_quitButton);
+    m_moreButton = new QToolButton(cardWidget);
+    m_moreButton->setFixedSize(28, 28);
+    m_moreButton->setIconSize(QSize(16, 16));
+    m_moreButton->setFocusPolicy(Qt::NoFocus);
+    m_moreButton->setCursor(Qt::PointingHandCursor);
+    m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
+    m_moreButton->setPopupMode(QToolButton::InstantPopup);
+    m_moreButton->setStyleSheet(QStringLiteral(
+        "QToolButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 8px;"
+        "    padding: 5px;"
+        "}"
+        "QToolButton:hover {"
+        "    background: rgba(128, 128, 128, 0.14);"
+        "}"
+        "QToolButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.24);"
+        "}"));
+    auto *moreMenu = new QMenu(m_moreButton);
+    m_refreshAction = moreMenu->addAction(QStringLiteral("Aggiorna"));
+    m_refreshAction->setToolTip(QStringLiteral("Aggiorna player e metadati (Ctrl+R)"));
+    m_moreButton->setMenu(moreMenu);
+
+    headerLayout->addWidget(m_hideButton, 0, Qt::AlignVCenter);
+    headerLayout->addWidget(m_quitButton, 0, Qt::AlignVCenter);
+    headerLayout->addWidget(m_moreButton, 0, Qt::AlignVCenter);
 
     // --- ASSEMBLAGGIO LAYOUT ---
     mainLayout->addLayout(headerLayout);
@@ -1048,10 +1047,6 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(buttonsLayout);
     mainLayout->addSpacing(8);
     mainLayout->addLayout(volumeLayout);
-    mainLayout->addSpacing(8);
-    mainLayout->addWidget(divider);
-    mainLayout->addSpacing(6);
-    mainLayout->addLayout(bottomLayout);
 
     // Connessioni segnali
     connect(m_playerSelector, &QComboBox::currentIndexChanged,
@@ -1069,17 +1064,17 @@ MediaController::MediaController(QWidget *parent)
     connect(m_quitButton, &QPushButton::clicked,
             qApp, &QApplication::quit);
 
-    connect(m_refreshButton, &QPushButton::clicked,
+    connect(m_refreshAction, &QAction::triggered,
             this, [this]() {
-                m_refreshButton->setEnabled(false);
-                m_refreshButton->setText(QStringLiteral("Aggiornamento..."));
+                m_refreshAction->setEnabled(false);
+                m_refreshAction->setText(QStringLiteral("Aggiornamento..."));
 
                 QTimer::singleShot(0, this, [this]() {
                     refreshCurrentPlayer();
 
                     QTimer::singleShot(350, this, [this]() {
-                        m_refreshButton->setText(QStringLiteral("Aggiorna"));
-                        m_refreshButton->setEnabled(true);
+                        m_refreshAction->setText(QStringLiteral("Aggiorna"));
+                        m_refreshAction->setEnabled(true);
                     });
                 });
             });
@@ -1212,7 +1207,24 @@ void MediaController::applyThemeStyles()
         "    border-color: %2;"
         "}").arg(accentSubtle, accentBorder, accentHover));
 
-    const QString footerButtonStyle = QStringLiteral(
+    const QString headerActionStyle = QStringLiteral(
+        "QPushButton, QToolButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 8px;"
+        "    padding: 5px;"
+        "    color: %1;"
+        "}"
+        "QPushButton:hover, QToolButton:hover {"
+        "    background: rgba(128, 128, 128, 0.16);"
+        "}"
+        "QPushButton:pressed, QToolButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.26);"
+        "}").arg(mutedRgba);
+    m_hideButton->setStyleSheet(headerActionStyle);
+    m_moreButton->setStyleSheet(headerActionStyle);
+
+    const QString muteButtonStyle = QStringLiteral(
         "QPushButton {"
         "    background: rgba(128, 128, 128, 0.08);"
         "    border: 1px solid rgba(128, 128, 128, 0.12);"
@@ -1237,24 +1249,18 @@ void MediaController::applyThemeStyles()
         .arg(fg.red())
         .arg(fg.green())
         .arg(fg.blue());
-
-    m_refreshButton->setStyleSheet(footerButtonStyle);
-    m_muteButton->setStyleSheet(footerButtonStyle);
-    m_hideButton->setStyleSheet(footerButtonStyle);
+    m_muteButton->setStyleSheet(muteButtonStyle);
 
     m_quitButton->setStyleSheet(QStringLiteral(
         "QPushButton {"
         "    background: rgba(128, 128, 128, 0.08);"
-        "    border: 1px solid rgba(128, 128, 128, 0.12);"
+        "    border: none;"
         "    border-radius: 8px;"
-        "    padding: 4px 10px;"
-        "    font-size: 11.5px;"
-        "    font-weight: 600;"
+        "    padding: 5px;"
         "    color: %1;"
         "}"
         "QPushButton:hover {"
         "    background: rgba(220, 53, 69, 0.16);"
-        "    border-color: rgba(220, 53, 69, 0.28);"
         "    color: #e05260;"
         "}"
         "QPushButton:pressed {"
@@ -1286,9 +1292,10 @@ void MediaController::applyDynamicIcons()
         13,
         dpr));
 
-    m_refreshButton->setIcon(drawMediaGlyph(MediaGlyph::Refresh, mutedIconCol, 13, dpr));
-    m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, mutedIconCol, 13, dpr));
-    m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, mutedIconCol, 13, dpr));
+    m_refreshAction->setIcon(drawMediaGlyph(MediaGlyph::Refresh, mutedIconCol, 13, dpr));
+    m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, mutedIconCol, 16, dpr));
+    m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, mutedIconCol, 16, dpr));
+    m_moreButton->setIcon(drawMediaGlyph(MediaGlyph::More, mutedIconCol, 16, dpr));
 }
 
 void MediaController::updateSelectorStyle(bool multiplePlayers)

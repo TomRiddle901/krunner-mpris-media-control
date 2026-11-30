@@ -8,7 +8,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Add an audio toggle button to the controller footer, with an icon and label
+- Add an audio toggle button beside the volume slider, with an icon and label
   that reflect whether the player is muted.
 - Add a manual player refresh button with temporary update feedback.
 - Add a button to hide the controller window without quitting the application.
@@ -26,7 +26,7 @@ All notable changes to this project are documented in this file.
 - Style the play/pause button with a theme-accent outline and icon.
 - Center the full transport group in the order Rewind, Previous, Play/Pause,
   Next and Fast Forward.
-- Show Mute in the footer alongside Refresh, Hide and Quit.
+- Move Hide and Quit to the top-right header and Refresh to its overflow menu.
 - Add a 12 px top margin to the playback progress layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.

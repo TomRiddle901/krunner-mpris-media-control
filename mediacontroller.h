@@ -7,12 +7,14 @@
 #include <QVariantMap>
 
 class QComboBox;
+class QAction;
 class QEvent;
 class QLabel;
 class QMouseEvent;
 class QPushButton;
 class QSlider;
 class QSystemTrayIcon;
+class QToolButton;
 
 class MediaController : public QMainWindow
 {
@@ -80,9 +82,10 @@ private:
     QPushButton *m_rewindButton = nullptr;
     QPushButton *m_fastForwardButton = nullptr;
     QPushButton *m_muteButton = nullptr;
-    QPushButton *m_refreshButton = nullptr;
     QPushButton *m_hideButton = nullptr;
     QPushButton *m_quitButton = nullptr;
+    QAction *m_refreshAction = nullptr;
+    QToolButton *m_moreButton = nullptr;
 
     QSystemTrayIcon *m_trayIcon = nullptr;
     QTimer *m_refreshTimer = nullptr;
