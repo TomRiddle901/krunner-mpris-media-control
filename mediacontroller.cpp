@@ -1184,22 +1184,98 @@ MediaController::MediaController(QWidget *parent)
             });
     m_trayIcon->show();
 
+    applyThemeStyles();
     applyDynamicIcons();
     refreshPlayers();
     updatePlayerView();
 }
 
+void MediaController::applyThemeStyles()
+{
+    const QColor fg = palette().color(QPalette::WindowText);
+    const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
+                                  .arg(fg.red())
+                                  .arg(fg.green())
+                                  .arg(fg.blue());
+    const QString subtleRgba = QStringLiteral("rgba(%1, %2, %3, 165)")
+                                   .arg(fg.red())
+                                   .arg(fg.green())
+                                   .arg(fg.blue());
+
+    const QString monoStyle = QStringLiteral(
+        "font-size: 11px; font-family: monospace; color: %1;").arg(subtleRgba);
+    m_timeLabel->setStyleSheet(monoStyle);
+    m_durationLabel->setStyleSheet(monoStyle);
+    m_volumeLabel->setStyleSheet(monoStyle);
+
+    m_technicalLabel->setStyleSheet(QStringLiteral(
+        "font-size: 10.5px;"
+        "font-weight: 600;"
+        "color: %1;"
+        "background: rgba(128, 128, 128, 0.12);"
+        "border-radius: 6px;"
+        "padding: 2px 7px;").arg(mutedRgba));
+
+    const QString footerButtonStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: rgba(128, 128, 128, 0.08);"
+        "    border: 1px solid rgba(128, 128, 128, 0.12);"
+        "    border-radius: 8px;"
+        "    padding: 4px 10px;"
+        "    font-size: 11.5px;"
+        "    font-weight: 600;"
+        "    color: %1;"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(128, 128, 128, 0.18);"
+        "    color: palette(window-text);"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.28);"
+        "}"
+        "QPushButton:disabled {"
+        "    color: rgba(%2, %3, %4, 95);"
+        "    background: rgba(128, 128, 128, 0.04);"
+        "}")
+        .arg(mutedRgba)
+        .arg(fg.red())
+        .arg(fg.green())
+        .arg(fg.blue());
+
+    m_refreshButton->setStyleSheet(footerButtonStyle);
+    m_hideButton->setStyleSheet(footerButtonStyle);
+
+    m_quitButton->setStyleSheet(QStringLiteral(
+        "QPushButton {"
+        "    background: rgba(128, 128, 128, 0.08);"
+        "    border: 1px solid rgba(128, 128, 128, 0.12);"
+        "    border-radius: 8px;"
+        "    padding: 4px 10px;"
+        "    font-size: 11.5px;"
+        "    font-weight: 600;"
+        "    color: %1;"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(220, 53, 69, 0.16);"
+        "    border-color: rgba(220, 53, 69, 0.28);"
+        "    color: #e05260;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(220, 53, 69, 0.26);"
+        "}").arg(mutedRgba));
+}
+
 void MediaController::applyDynamicIcons()
 {
     const qreal dpr = devicePixelRatioF();
-    const QColor textCol = palette().color(QPalette::Text);
-    const QColor midCol = palette().color(QPalette::Mid);
+    const QColor fg = palette().color(QPalette::WindowText);
+    const QColor mutedIconCol(fg.red(), fg.green(), fg.blue(), 200);
     const QColor accentTextCol = palette().color(QPalette::HighlightedText);
 
-    m_rewindButton->setIcon(drawMediaGlyph(MediaGlyph::Rewind, textCol, 18, dpr));
-    m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, textCol, 20, dpr));
-    m_nextButton->setIcon(drawMediaGlyph(MediaGlyph::Next, textCol, 20, dpr));
-    m_fastForwardButton->setIcon(drawMediaGlyph(MediaGlyph::FastForward, textCol, 18, dpr));
+    m_rewindButton->setIcon(drawMediaGlyph(MediaGlyph::Rewind, fg, 18, dpr));
+    m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, fg, 20, dpr));
+    m_nextButton->setIcon(drawMediaGlyph(MediaGlyph::Next, fg, 20, dpr));
+    m_fastForwardButton->setIcon(drawMediaGlyph(MediaGlyph::FastForward, fg, 18, dpr));
 
     m_playPauseButton->setIcon(drawMediaGlyph(
         m_isPlaying ? MediaGlyph::Pause : MediaGlyph::Play,
@@ -1209,13 +1285,13 @@ void MediaController::applyDynamicIcons()
 
     m_muteButton->setIcon(drawMediaGlyph(
         m_isMuted ? MediaGlyph::VolumeMuted : MediaGlyph::VolumeHigh,
-        m_isMuted ? QColor(QStringLiteral("#e05260")) : textCol,
+        m_isMuted ? QColor(QStringLiteral("#e05260")) : fg,
         17,
         dpr));
 
-    m_refreshButton->setIcon(drawMediaGlyph(MediaGlyph::Refresh, midCol, 13, dpr));
-    m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, midCol, 13, dpr));
-    m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, midCol, 13, dpr));
+    m_refreshButton->setIcon(drawMediaGlyph(MediaGlyph::Refresh, mutedIconCol, 13, dpr));
+    m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, mutedIconCol, 13, dpr));
+    m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, mutedIconCol, 13, dpr));
 }
 
 void MediaController::updateSelectorStyle(bool multiplePlayers)
@@ -1257,15 +1333,21 @@ void MediaController::updateSelectorStyle(bool multiplePlayers)
 
 void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
 {
+    const QColor fg = palette().color(QPalette::WindowText);
+    const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 185)")
+                                  .arg(fg.red())
+                                  .arg(fg.green())
+                                  .arg(fg.blue());
+
     if (!hasPlayer) {
-        m_statusBadge->setText(QStringLiteral("Nessun lettore"));
+        m_statusBadge->setText(QStringLiteral("Offline"));
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 600;"
-            "color: palette(mid);"
+            "color: %1;"
             "background: rgba(128, 128, 128, 0.12);"
             "border-radius: 10px;"
-            "padding: 3px 9px;"));
+            "padding: 3px 9px;").arg(mutedRgba));
         return;
     }
 
@@ -1283,7 +1365,7 @@ void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 600;"
-            "color: palette(text);"
+            "color: palette(window-text);"
             "background: rgba(128, 128, 128, 0.13);"
             "border-radius: 10px;"
             "padding: 3px 9px;"));
@@ -1292,10 +1374,10 @@ void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 600;"
-            "color: palette(mid);"
+            "color: %1;"
             "background: rgba(128, 128, 128, 0.12);"
             "border-radius: 10px;"
-            "padding: 3px 9px;"));
+            "padding: 3px 9px;").arg(mutedRgba));
     }
 }
 
@@ -1319,6 +1401,7 @@ void MediaController::changeEvent(QEvent *event)
     if (event->type() == QEvent::PaletteChange ||
         event->type() == QEvent::StyleChange) {
         m_lastArtworkKey.clear();
+        applyThemeStyles();
         applyDynamicIcons();
         updatePlayerView();
     }

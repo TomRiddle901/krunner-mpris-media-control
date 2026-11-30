@@ -22,6 +22,8 @@ All notable changes to this project are documented in this file.
 - Reorganize playback and volume controls, keep the window fixed-size, and
   elide long titles to prevent layout expansion.
 - Refresh artwork and custom icons when the system theme changes.
+- Derive secondary text, footer controls, status badges and muted icons from
+  the active window-text palette color.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long

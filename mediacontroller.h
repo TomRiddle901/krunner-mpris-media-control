@@ -39,6 +39,7 @@ private:
     void refreshPlayers();
     void refreshCurrentPlayer();
     void updatePlayerView();
+    void applyThemeStyles();
     void applyDynamicIcons();
     void updateSelectorStyle(bool multiplePlayers);
     void updateStatusBadge(const QString &status, bool hasPlayer);
