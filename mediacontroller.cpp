@@ -894,14 +894,16 @@ MediaController::MediaController(QWidget *parent)
     m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
 
     auto *buttonsLayout = new QHBoxLayout;
-    buttonsLayout->setSpacing(10);
-    buttonsLayout->addStretch();
+    buttonsLayout->setSpacing(0);
     buttonsLayout->addWidget(m_rewindButton);
+    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_previousButton);
+    buttonsLayout->addSpacing(10);
     buttonsLayout->addWidget(m_playPauseButton);
+    buttonsLayout->addSpacing(10);
     buttonsLayout->addWidget(m_nextButton);
+    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_fastForwardButton);
-    buttonsLayout->addStretch();
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
