@@ -411,7 +411,7 @@ constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 constexpr auto kPropertiesPath = "/org/mpris/MediaPlayer2";
 constexpr qint64 kSeekStepMicroseconds = 5'000'000;
 constexpr qint64 kLongSeekStepMicroseconds = 30'000'000;
-constexpr int kArtworkSize = 124;
+constexpr int kArtworkSize = 100;
 constexpr int kArtworkRadius = 14;
 
 QVariant unwrapDbusValue(const QVariant &value)
@@ -720,8 +720,8 @@ MediaController::MediaController(QWidget *parent)
     setAttribute(Qt::WA_QuitOnClose, false);
     setAttribute(Qt::WA_TranslucentBackground);
 
-    // Finestra 476x396 con margine esterno 12px per permettere un'ombra morbida non tagliata
-    setFixedSize(476, 396);
+    // Finestra 400x300 con margine esterno 12px per l'ombra
+    setFixedSize(400, 300);
 
     auto *windowWrapper = new QWidget(this);
     auto *wrapperLayout = new QVBoxLayout(windowWrapper);
@@ -747,7 +747,7 @@ MediaController::MediaController(QWidget *parent)
     setCentralWidget(windowWrapper);
 
     auto *mainLayout = new QVBoxLayout(cardWidget);
-    mainLayout->setContentsMargins(18, 14, 18, 12);
+    mainLayout->setContentsMargins(12, 4, 12, 4);
     mainLayout->setSpacing(0);
 
     // --- 1. HEADER: Selettore Player + Badge Stato ---
@@ -838,7 +838,7 @@ MediaController::MediaController(QWidget *parent)
     timestampsLayout->addWidget(m_durationLabel);
 
     auto *progressLayout = new QVBoxLayout;
-    progressLayout->setContentsMargins(0, 12, 0, 0);
+    progressLayout->setContentsMargins(0, 8, 0, 0);
     progressLayout->setSpacing(2);
     progressLayout->addWidget(m_positionSlider);
     progressLayout->addLayout(timestampsLayout);
@@ -913,9 +913,9 @@ MediaController::MediaController(QWidget *parent)
         "QPushButton {"
         "    background: transparent;"
         "    border: none;"
-        "    border-radius: 13px;"
-        "    min-width: 26px; max-width: 26px;"
-        "    min-height: 26px; max-height: 26px;"
+        "    border-radius: 12px;"
+        "    min-width: 24px; max-width: 24px;"
+        "    min-height: 24px; max-height: 24px;"
         "}"
         "QPushButton:hover {"
         "    background: rgba(128, 128, 128, 0.16);"
@@ -1054,16 +1054,16 @@ MediaController::MediaController(QWidget *parent)
 
     // --- ASSEMBLAGGIO LAYOUT ---
     mainLayout->addLayout(headerLayout);
-    mainLayout->addSpacing(12);
+    mainLayout->addSpacing(4);
     mainLayout->addLayout(contentLayout);
     mainLayout->addLayout(progressLayout);
-    mainLayout->addSpacing(6);
+    mainLayout->addSpacing(2);
     mainLayout->addLayout(buttonsLayout);
-    mainLayout->addSpacing(8);
+    mainLayout->addSpacing(2);
     mainLayout->addLayout(volumeLayout);
-    mainLayout->addSpacing(8);
+    mainLayout->addSpacing(2);
     mainLayout->addWidget(divider);
-    mainLayout->addSpacing(6);
+    mainLayout->addSpacing(2);
     mainLayout->addLayout(bottomLayout);
 
     // Connessioni segnali
@@ -1212,9 +1212,9 @@ void MediaController::applyThemeStyles()
         "QPushButton {"
         "    background: rgba(128, 128, 128, 0.08);"
         "    border: 1px solid rgba(128, 128, 128, 0.15);"
-        "    border-radius: 23px;"
-        "    min-width: 46px; max-width: 46px;"
-        "    min-height: 46px; max-height: 46px;"
+        "    border-radius: 20px;"
+        "    min-width: 40px; max-width: 40px;"
+        "    min-height: 40px; max-height: 40px;"
         "}"
         "QPushButton:hover {"
         "    background: %1;"
@@ -1507,7 +1507,7 @@ void MediaController::refreshCurrentPlayer()
 void MediaController::updatePlayerView()
 {
     const QString service = currentService();
-    const int detailsMaxWidth = 264;
+    const int detailsMaxWidth = 220;
 
     if (service.isEmpty()) {
         updateStatusBadge(QString(), false);

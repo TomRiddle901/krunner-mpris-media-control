@@ -19,14 +19,13 @@ All notable changes to this project are documented in this file.
 
 - Redesign the controller as a rounded, shadowed card with theme-aware vector
   controls, rounded artwork, and a live playback-status badge.
-- Reorganize playback and volume controls, keep the window fixed-size, and
-  elide long titles to prevent layout expansion.
+- Compact the controller to a 400x300 landscape window and scale the artwork
+  and controls to fit without clipping.
 - Refresh artwork and custom icons when the system theme changes.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
 - Add a 12 px top margin to the playback progress layout.
-- Increase the controller window height to 396 px to accommodate the layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long
