@@ -17,7 +17,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFontMetrics>
-#include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QHash>
@@ -411,7 +410,7 @@ constexpr auto kPropertiesInterface = "org.freedesktop.DBus.Properties";
 constexpr auto kPropertiesPath = "/org/mpris/MediaPlayer2";
 constexpr qint64 kSeekStepMicroseconds = 5'000'000;
 constexpr qint64 kLongSeekStepMicroseconds = 30'000'000;
-constexpr int kArtworkSize = 100;
+constexpr int kArtworkSize = 124;
 constexpr int kArtworkRadius = 14;
 
 QVariant unwrapDbusValue(const QVariant &value)
@@ -747,7 +746,7 @@ MediaController::MediaController(QWidget *parent)
     setCentralWidget(windowWrapper);
 
     auto *mainLayout = new QVBoxLayout(cardWidget);
-    mainLayout->setContentsMargins(12, 4, 12, 4);
+    mainLayout->setContentsMargins(18, 14, 18, 12);
     mainLayout->setSpacing(0);
 
     // --- 1. HEADER: Selettore Player + Badge Stato ---
@@ -838,7 +837,7 @@ MediaController::MediaController(QWidget *parent)
     timestampsLayout->addWidget(m_durationLabel);
 
     auto *progressLayout = new QVBoxLayout;
-    progressLayout->setContentsMargins(0, 8, 0, 0);
+    progressLayout->setContentsMargins(0, 12, 0, 0);
     progressLayout->setSpacing(2);
     progressLayout->addWidget(m_positionSlider);
     progressLayout->addLayout(timestampsLayout);
@@ -895,18 +894,19 @@ MediaController::MediaController(QWidget *parent)
 
     auto *buttonsLayout = new QHBoxLayout;
     buttonsLayout->setSpacing(0);
-    buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
     buttonsLayout->addSpacing(15);
     buttonsLayout->addWidget(m_playPauseButton, 0, Qt::AlignVCenter);
     buttonsLayout->addSpacing(15);
-    buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
-    buttonsLayout->addStretch(1);
     buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
+    m_muteButton->hide();
     m_muteButton->setFocusPolicy(Qt::NoFocus);
     m_muteButton->setCursor(Qt::PointingHandCursor);
     m_muteButton->setIconSize(QSize(17, 17));
@@ -915,9 +915,9 @@ MediaController::MediaController(QWidget *parent)
         "QPushButton {"
         "    background: transparent;"
         "    border: none;"
-        "    border-radius: 12px;"
-        "    min-width: 24px; max-width: 24px;"
-        "    min-height: 24px; max-height: 24px;"
+        "    border-radius: 13px;"
+        "    min-width: 26px; max-width: 26px;"
+        "    min-height: 26px; max-height: 26px;"
         "}"
         "QPushButton:hover {"
         "    background: rgba(128, 128, 128, 0.16);"
@@ -979,16 +979,10 @@ MediaController::MediaController(QWidget *parent)
 
     auto *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(8);
-    volumeLayout->addWidget(m_muteButton);
     volumeLayout->addWidget(m_volumeSlider, 1);
     volumeLayout->addWidget(m_volumeLabel);
 
-    // --- 6. DIVISORE + FOOTER UNIFORME ---
-    auto *divider = new QFrame(cardWidget);
-    divider->setFrameShape(QFrame::HLine);
-    divider->setFixedHeight(1);
-    divider->setStyleSheet(QStringLiteral("background-color: rgba(128, 128, 128, 0.16); border: none;"));
-
+    // --- 6. FOOTER ---
     const QString footerButtonStyle = QStringLiteral(
         "QPushButton {"
         "    background: transparent;"
@@ -1047,26 +1041,19 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(220, 53, 69, 0.24);"
         "}"));
 
-    auto *bottomLayout = new QHBoxLayout;
-    bottomLayout->setSpacing(4);
-    bottomLayout->addWidget(m_refreshButton);
-    bottomLayout->addWidget(m_hideButton);
-    bottomLayout->addStretch();
-    bottomLayout->addWidget(m_quitButton);
+    m_refreshButton->hide();
+    m_hideButton->hide();
+    m_quitButton->hide();
 
     // --- ASSEMBLAGGIO LAYOUT ---
     mainLayout->addLayout(headerLayout);
-    mainLayout->addSpacing(4);
+    mainLayout->addSpacing(12);
     mainLayout->addLayout(contentLayout);
     mainLayout->addLayout(progressLayout);
-    mainLayout->addSpacing(2);
+    mainLayout->addSpacing(6);
     mainLayout->addLayout(buttonsLayout);
-    mainLayout->addSpacing(2);
+    mainLayout->addSpacing(8);
     mainLayout->addLayout(volumeLayout);
-    mainLayout->addSpacing(2);
-    mainLayout->addWidget(divider);
-    mainLayout->addSpacing(2);
-    mainLayout->addLayout(bottomLayout);
 
     // Connessioni segnali
     connect(m_playerSelector, &QComboBox::currentIndexChanged,

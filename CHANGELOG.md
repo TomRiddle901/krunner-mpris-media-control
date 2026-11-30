@@ -19,17 +19,16 @@ All notable changes to this project are documented in this file.
 
 - Redesign the controller as a rounded, shadowed card with theme-aware vector
   controls, rounded artwork, and a live playback-status badge.
-- Compact the controller to a 400x300 landscape window and scale the artwork
-  and controls to fit without clipping.
+- Set the controller to a 486x376 landscape window with 124 px artwork.
 - Refresh artwork and custom icons when the system theme changes.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
-- Center previous/play/next controls and place rapid-seek buttons at the
-  outer edges of the transport row; vertically align the buttons and space
-  the central controls by 15 px.
+- Place previous/next at the deck edges and rewind/fast-forward inside, with
+  the buttons vertically aligned and the central controls spaced by 15 px.
+- Hide the Mute button and footer controls while retaining their keyboard
+  shortcuts.
 - Add a 12 px top margin to the playback progress layout.
-- Increase the controller window width and height by 10 px.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long
