@@ -10,7 +10,8 @@ All notable changes to this project are documented in this file.
 
 - Add an audio toggle button beside the volume slider, with an icon and label
   that reflect whether the player is muted.
-- Add a manual player refresh button with temporary update feedback.
+- Add a manual action to detect active players and refresh playback metadata,
+  with temporary progress feedback.
 - Add a button to hide the controller window without quitting the application.
 - Add rewind and fast-forward buttons that seek 5 seconds on click and
   continuously while held.

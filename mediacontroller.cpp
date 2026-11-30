@@ -1028,8 +1028,9 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(128, 128, 128, 0.24);"
         "}"));
     auto *moreMenu = new QMenu(m_moreButton);
-    m_refreshAction = moreMenu->addAction(QStringLiteral("Aggiorna"));
-    m_refreshAction->setToolTip(QStringLiteral("Aggiorna player e metadati (Ctrl+R)"));
+    m_refreshAction = moreMenu->addAction(QStringLiteral("Controlla player e info"));
+    m_refreshAction->setToolTip(QStringLiteral(
+        "Rileva i player disponibili e aggiorna i metadati in riproduzione (Ctrl+R)"));
     connect(m_moreButton, &QPushButton::clicked, this, [this, moreMenu]() {
         QPoint menuPosition = m_moreButton->mapToGlobal(
             QPoint(m_moreButton->width(), m_moreButton->height()));
@@ -1070,9 +1071,9 @@ MediaController::MediaController(QWidget *parent)
     connect(m_refreshAction, &QAction::triggered,
             this, [this]() {
                 m_refreshAction->setEnabled(false);
-                m_refreshAction->setText(QStringLiteral("Aggiornamento..."));
+                m_refreshAction->setText(QStringLiteral("Controllo player e info..."));
                 m_moreButton->setEnabled(false);
-                m_moreButton->setToolTip(QStringLiteral("Aggiornamento..."));
+                m_moreButton->setToolTip(QStringLiteral("Controllo player e info in corso..."));
                 m_moreButton->setIcon(drawMediaGlyph(
                     MediaGlyph::Refresh,
                     palette().color(QPalette::WindowText),
@@ -1083,7 +1084,7 @@ MediaController::MediaController(QWidget *parent)
                     refreshCurrentPlayer();
 
                     QTimer::singleShot(350, this, [this]() {
-                        m_refreshAction->setText(QStringLiteral("Aggiorna"));
+                        m_refreshAction->setText(QStringLiteral("Controlla player e info"));
                         m_refreshAction->setEnabled(true);
                         m_moreButton->setEnabled(true);
                         m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
