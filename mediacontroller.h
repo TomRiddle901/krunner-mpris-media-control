@@ -66,6 +66,7 @@ private:
     QPushButton *m_previousButton = nullptr;
     QPushButton *m_playPauseButton = nullptr;
     QPushButton *m_nextButton = nullptr;
+    QPushButton *m_muteButton = nullptr;
 
     QSystemTrayIcon *m_trayIcon = nullptr;
     QTimer *m_refreshTimer = nullptr;

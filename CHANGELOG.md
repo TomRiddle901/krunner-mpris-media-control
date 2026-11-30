@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file.
 
 - Add a Mute button to the controller footer, using the existing mute toggle
   behavior.
+- Update the mute button's icon and label to reflect whether the player is
+  muted.
 
 ## [2.1.4] - 2026-11-28
 

@@ -659,16 +659,16 @@ MediaController::MediaController(QWidget *parent)
     connect(quitButton, &QPushButton::clicked,
             qApp, &QApplication::quit);
 
-    auto *muteButton = new QPushButton(
-        style()->standardIcon(QStyle::SP_MediaVolumeMuted),
+    m_muteButton = new QPushButton(
+        style()->standardIcon(QStyle::SP_MediaVolume),
         QStringLiteral("Mute"),
         central);
-    muteButton->setCursor(Qt::PointingHandCursor);
-    connect(muteButton, &QPushButton::clicked,
+    m_muteButton->setCursor(Qt::PointingHandCursor);
+    connect(m_muteButton, &QPushButton::clicked,
             this, &MediaController::toggleMute);
 
     auto *bottomLayout = new QHBoxLayout;
-    bottomLayout->addWidget(muteButton);
+    bottomLayout->addWidget(m_muteButton);
     bottomLayout->addStretch();
     bottomLayout->addWidget(quitButton);
     mainLayout->addSpacing(8);
@@ -831,6 +831,9 @@ void MediaController::updatePlayerView()
         m_volumeSlider->setEnabled(false);
         m_volumeLabel->setText(QStringLiteral("--"));
         m_updatingVolume = false;
+        m_muteButton->setEnabled(false);
+        m_muteButton->setIcon(style()->standardIcon(QStyle::SP_MediaVolume));
+        m_muteButton->setText(QStringLiteral("Mute"));
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
@@ -843,10 +846,22 @@ void MediaController::updatePlayerView()
     const QString status = player.property("PlaybackStatus").toString();
     const QVariant volume = player.property("Volume");
 
+    const bool volumeAvailable = volume.isValid();
+    const bool muted = volumeAvailable && volume.toDouble() <= 0.001;
+    m_muteButton->setEnabled(volumeAvailable);
+    m_muteButton->setIcon(style()->standardIcon(
+        muted
+            ? QStyle::SP_MediaVolumeMuted
+            : QStyle::SP_MediaVolume));
+    m_muteButton->setText(
+        muted
+            ? QStringLiteral("Attiva audio")
+            : QStringLiteral("Mute"));
+
     if (!m_volumeSlider->isSliderDown()) {
         m_updatingVolume = true;
 
-        if (volume.isValid()) {
+        if (volumeAvailable) {
             double currentVolume =
                 qBound(0.0, volume.toDouble(), 1.0);
 
