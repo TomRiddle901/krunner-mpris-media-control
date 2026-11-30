@@ -8,10 +8,8 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Add a Mute button to the controller footer, using the existing mute toggle
-  behavior.
-- Update the mute button's icon and label to reflect whether the player is
-  muted.
+- Add an audio toggle button to the controller footer, with an icon and label
+  that reflect whether the player is muted.
 - Add a button to manually refresh the available MPRIS players.
 - Add a button to hide the controller window without quitting the application.
 

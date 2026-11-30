@@ -661,7 +661,7 @@ MediaController::MediaController(QWidget *parent)
 
     m_muteButton = new QPushButton(
         style()->standardIcon(QStyle::SP_MediaVolume),
-        QStringLiteral("Mute"),
+        QStringLiteral("Audio"),
         central);
     m_muteButton->setCursor(Qt::PointingHandCursor);
     connect(m_muteButton, &QPushButton::clicked,
@@ -851,7 +851,7 @@ void MediaController::updatePlayerView()
         m_updatingVolume = false;
         m_muteButton->setEnabled(false);
         m_muteButton->setIcon(style()->standardIcon(QStyle::SP_MediaVolume));
-        m_muteButton->setText(QStringLiteral("Mute"));
+        m_muteButton->setText(QStringLiteral("Audio"));
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
@@ -872,9 +872,8 @@ void MediaController::updatePlayerView()
             ? QStyle::SP_MediaVolumeMuted
             : QStyle::SP_MediaVolume));
     m_muteButton->setText(
-        muted
-            ? QStringLiteral("Attiva audio")
-            : QStringLiteral("Mute"));
+        muted ? QStringLiteral("Muto")
+              : QStringLiteral("Audio"));
 
     if (!m_volumeSlider->isSliderDown()) {
         m_updatingVolume = true;
