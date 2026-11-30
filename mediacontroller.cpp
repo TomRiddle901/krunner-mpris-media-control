@@ -720,8 +720,8 @@ MediaController::MediaController(QWidget *parent)
     setAttribute(Qt::WA_QuitOnClose, false);
     setAttribute(Qt::WA_TranslucentBackground);
 
-    // Finestra 476x366 con margine esterno 12px per permettere un'ombra morbida non tagliata
-    setFixedSize(476, 366);
+    // Finestra 476x396 con margine esterno 12px per permettere un'ombra morbida non tagliata
+    setFixedSize(476, 396);
 
     auto *windowWrapper = new QWidget(this);
     auto *wrapperLayout = new QVBoxLayout(windowWrapper);

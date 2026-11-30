@@ -26,6 +26,7 @@ All notable changes to this project are documented in this file.
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
 - Add a 12 px top margin to the playback progress layout.
+- Increase the controller window height to 396 px to accommodate the layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long

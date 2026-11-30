@@ -23,6 +23,7 @@ Makefile
 .vscode/
 .idea/
 compileCommands.txt
+Features.txt
 
 # Temporary files
 *~
