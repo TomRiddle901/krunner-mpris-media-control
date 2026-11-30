@@ -1068,6 +1068,13 @@ MediaController::MediaController(QWidget *parent)
             this, [this]() {
                 m_refreshAction->setEnabled(false);
                 m_refreshAction->setText(QStringLiteral("Aggiornamento..."));
+                m_moreButton->setEnabled(false);
+                m_moreButton->setToolTip(QStringLiteral("Aggiornamento..."));
+                m_moreButton->setIcon(drawMediaGlyph(
+                    MediaGlyph::Refresh,
+                    palette().color(QPalette::WindowText),
+                    16,
+                    devicePixelRatioF()));
 
                 QTimer::singleShot(0, this, [this]() {
                     refreshCurrentPlayer();
@@ -1075,6 +1082,13 @@ MediaController::MediaController(QWidget *parent)
                     QTimer::singleShot(350, this, [this]() {
                         m_refreshAction->setText(QStringLiteral("Aggiorna"));
                         m_refreshAction->setEnabled(true);
+                        m_moreButton->setEnabled(true);
+                        m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
+                        m_moreButton->setIcon(drawMediaGlyph(
+                            MediaGlyph::More,
+                            palette().color(QPalette::WindowText),
+                            16,
+                            devicePixelRatioF()));
                     });
                 });
             });
