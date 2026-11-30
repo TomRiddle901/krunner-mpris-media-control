@@ -25,7 +25,7 @@ All notable changes to this project are documented in this file.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
-- Add a 10 px stylesheet top margin to the playback progress slider.
+- Add a 12 px top margin to the playback progress layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long

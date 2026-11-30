@@ -838,6 +838,7 @@ MediaController::MediaController(QWidget *parent)
     timestampsLayout->addWidget(m_durationLabel);
 
     auto *progressLayout = new QVBoxLayout;
+    progressLayout->setContentsMargins(0, 12, 0, 0);
     progressLayout->setSpacing(2);
     progressLayout->addWidget(m_positionSlider);
     progressLayout->addLayout(timestampsLayout);
@@ -969,7 +970,6 @@ MediaController::MediaController(QWidget *parent)
 
     const QString progressSliderStyle = sliderStyle + QStringLiteral(
         "QSlider {"
-        "    margin-top: 10px;"
         "    background: transparent;"
         "}");
     m_positionSlider->setStyleSheet(progressSliderStyle);
@@ -1056,7 +1056,6 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(headerLayout);
     mainLayout->addSpacing(12);
     mainLayout->addLayout(contentLayout);
-    mainLayout->addSpacing(12);
     mainLayout->addLayout(progressLayout);
     mainLayout->addSpacing(6);
     mainLayout->addLayout(buttonsLayout);
