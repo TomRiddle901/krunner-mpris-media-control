@@ -675,9 +675,18 @@ MediaController::MediaController(QWidget *parent)
     connect(refreshButton, &QPushButton::clicked,
             this, &MediaController::refreshPlayers);
 
+    auto *hideButton = new QPushButton(
+        style()->standardIcon(QStyle::SP_TitleBarMinButton),
+        QStringLiteral("Nascondi"),
+        central);
+    hideButton->setCursor(Qt::PointingHandCursor);
+    connect(hideButton, &QPushButton::clicked,
+            this, &QWidget::hide);
+
     auto *bottomLayout = new QHBoxLayout;
     bottomLayout->addWidget(refreshButton);
     bottomLayout->addWidget(m_muteButton);
+    bottomLayout->addWidget(hideButton);
     bottomLayout->addStretch();
     bottomLayout->addWidget(quitButton);
     mainLayout->addSpacing(8);

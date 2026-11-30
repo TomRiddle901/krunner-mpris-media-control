@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 - Update the mute button's icon and label to reflect whether the player is
   muted.
 - Add a button to manually refresh the available MPRIS players.
+- Add a button to hide the controller window without quitting the application.
 
 ## [2.1.4] - 2026-11-28
 
