@@ -25,7 +25,11 @@ All notable changes to this project are documented in this file.
 - Derive secondary text, footer controls, status badges and muted icons from
   the active window-text palette color.
 - Style the play/pause button with a theme-accent outline and icon.
+- Center previous/play/next controls and place rapid-seek buttons at the
+  outer edges of the transport row; vertically align the buttons and space
+  the central controls by 15 px.
 - Add a 12 px top margin to the playback progress layout.
+- Increase the controller window width and height by 10 px.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.
 - Hide the player selector when no MPRIS players are available and wrap long

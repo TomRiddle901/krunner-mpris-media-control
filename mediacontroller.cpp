@@ -720,8 +720,8 @@ MediaController::MediaController(QWidget *parent)
     setAttribute(Qt::WA_QuitOnClose, false);
     setAttribute(Qt::WA_TranslucentBackground);
 
-    // Finestra 400x300 con margine esterno 12px per l'ombra
-    setFixedSize(400, 300);
+    // Finestra 486x376 con margine esterno 12px per permettere un'ombra morbida non tagliata
+    setFixedSize(486, 376);
 
     auto *windowWrapper = new QWidget(this);
     auto *wrapperLayout = new QVBoxLayout(windowWrapper);
@@ -894,14 +894,16 @@ MediaController::MediaController(QWidget *parent)
     m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
 
     auto *buttonsLayout = new QHBoxLayout;
-    buttonsLayout->setSpacing(10);
-    buttonsLayout->addStretch();
-    buttonsLayout->addWidget(m_rewindButton);
-    buttonsLayout->addWidget(m_previousButton);
-    buttonsLayout->addWidget(m_playPauseButton);
-    buttonsLayout->addWidget(m_nextButton);
-    buttonsLayout->addWidget(m_fastForwardButton);
-    buttonsLayout->addStretch();
+    buttonsLayout->setSpacing(0);
+    buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addSpacing(15);
+    buttonsLayout->addWidget(m_playPauseButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addSpacing(15);
+    buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
