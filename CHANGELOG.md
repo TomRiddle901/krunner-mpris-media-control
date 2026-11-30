@@ -26,7 +26,7 @@ All notable changes to this project are documented in this file.
 - Style the play/pause button with a theme-accent outline and icon.
 - Center the full transport group in the order Rewind, Previous, Play/Pause,
   Next and Fast Forward.
-- Keep Mute hidden and restore Refresh, Hide and Quit in the footer.
+- Show Mute in the footer alongside Refresh, Hide and Quit.
 - Add a 12 px top margin to the playback progress layout.
 - Apply consistent flat styling to the footer buttons and show visible feedback
   while refreshing players.

@@ -905,7 +905,6 @@ MediaController::MediaController(QWidget *parent)
 
     // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
     m_muteButton = new QPushButton(cardWidget);
-    m_muteButton->hide();
     m_muteButton->setFocusPolicy(Qt::NoFocus);
     m_muteButton->setCursor(Qt::PointingHandCursor);
     m_muteButton->setIconSize(QSize(17, 17));
@@ -1049,6 +1048,7 @@ MediaController::MediaController(QWidget *parent)
     auto *bottomLayout = new QHBoxLayout;
     bottomLayout->setSpacing(4);
     bottomLayout->addWidget(m_refreshButton);
+    bottomLayout->addWidget(m_muteButton);
     bottomLayout->addWidget(m_hideButton);
     bottomLayout->addStretch();
     bottomLayout->addWidget(m_quitButton);
