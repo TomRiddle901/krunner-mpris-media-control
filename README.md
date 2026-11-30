@@ -8,6 +8,8 @@ A standalone Qt Widgets application for controlling MPRIS-compatible media playe
 - Player selection when multiple players are available;
 - Title, artist, playback position and duration;
 - Previous, play/pause and next controls;
+- Rewind and fast-forward buttons: click to seek 5 seconds or hold to seek
+  continuously;
 - Click the playback track to seek directly or drag the slider; periodic
   updates do not move it while dragging;
 - Per-player volume slider and current volume display;

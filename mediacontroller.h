@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QIcon>
+#include <QTimer>
 #include <QVariantMap>
 
 class QComboBox;
@@ -10,7 +11,6 @@ class QLabel;
 class QPushButton;
 class QSlider;
 class QSystemTrayIcon;
-class QTimer;
 class QEvent;
 
 class MediaController : public QMainWindow
@@ -66,15 +66,20 @@ private:
     QPushButton *m_previousButton = nullptr;
     QPushButton *m_playPauseButton = nullptr;
     QPushButton *m_nextButton = nullptr;
+    QPushButton *m_rewindButton = nullptr;
+    QPushButton *m_fastForwardButton = nullptr;
     QPushButton *m_muteButton = nullptr;
     QPushButton *m_refreshButton = nullptr;
 
     QSystemTrayIcon *m_trayIcon = nullptr;
     QTimer *m_refreshTimer = nullptr;
+    QTimer *m_fastSeekTimer = nullptr;
 
     bool m_updatingSlider = false;
     bool m_updatingVolume = false;
+    bool m_fastSeekTriggered = false;
 
+    qint64 m_fastSeekOffset = 0;
     double m_previousVolume = 1.0;
 
     QString m_lastArtworkUrl;

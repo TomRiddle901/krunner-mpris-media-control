@@ -524,16 +524,24 @@ MediaController::MediaController(QWidget *parent)
     m_positionSlider = new ClickableSeekSlider(Qt::Horizontal, central);
     m_volumeSlider = new QSlider(Qt::Horizontal, central);
     m_volumeLabel = new QLabel(central);
+    m_rewindButton = new QPushButton(central);
     m_previousButton = new QPushButton(central);
     m_playPauseButton = new QPushButton(central);
     m_nextButton = new QPushButton(central);
+    m_fastForwardButton = new QPushButton(central);
 
+    m_rewindButton->setIcon(
+        style()->standardIcon(QStyle::SP_MediaSeekBackward));
     m_previousButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipBackward));
     m_playPauseButton->setIcon(style()->standardIcon(QStyle::SP_MediaPlay));
     m_nextButton->setIcon(style()->standardIcon(QStyle::SP_MediaSkipForward));
+    m_fastForwardButton->setIcon(
+        style()->standardIcon(QStyle::SP_MediaSeekForward));
+    m_rewindButton->setIconSize(QSize(24, 24));
     m_previousButton->setIconSize(QSize(24, 24));
     m_playPauseButton->setIconSize(QSize(32, 32));
     m_nextButton->setIconSize(QSize(24, 24));
+    m_fastForwardButton->setIconSize(QSize(24, 24));
 
     const QString buttonStyle = QStringLiteral(
         "QPushButton { background: transparent; border-radius: 20px; "
@@ -543,6 +551,15 @@ MediaController::MediaController(QWidget *parent)
     m_previousButton->setStyleSheet(buttonStyle);
     m_playPauseButton->setStyleSheet(buttonStyle);
     m_nextButton->setStyleSheet(buttonStyle);
+    m_rewindButton->setStyleSheet(buttonStyle);
+    m_fastForwardButton->setStyleSheet(buttonStyle);
+
+    m_rewindButton->setCursor(Qt::PointingHandCursor);
+    m_fastForwardButton->setCursor(Qt::PointingHandCursor);
+    m_rewindButton->setToolTip(
+        QStringLiteral("Indietro veloce: clic -5 secondi, tieni premuto per riavvolgere"));
+    m_fastForwardButton->setToolTip(
+        QStringLiteral("Avanti veloce: clic +5 secondi, tieni premuto per avanzare"));
 
     const QString sliderStyle = QStringLiteral(
         "QSlider::groove:horizontal {"
@@ -601,9 +618,11 @@ MediaController::MediaController(QWidget *parent)
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
+    buttons->addWidget(m_rewindButton);
     buttons->addWidget(m_previousButton);
     buttons->addWidget(m_playPauseButton);
     buttons->addWidget(m_nextButton);
+    buttons->addWidget(m_fastForwardButton);
     buttons->addStretch();
 
     auto *detailsLayout = new QVBoxLayout;
@@ -710,6 +729,43 @@ MediaController::MediaController(QWidget *parent)
             this, [this]() { callPlayer(QStringLiteral("PlayPause")); });
     connect(m_nextButton, &QPushButton::clicked,
             this, [this]() { callPlayer(QStringLiteral("Next")); });
+    m_fastSeekTimer = new QTimer(this);
+    m_fastSeekTimer->setInterval(300);
+    connect(m_fastSeekTimer, &QTimer::timeout,
+            this, [this]() {
+                m_fastSeekTriggered = true;
+                seekBy(m_fastSeekOffset);
+                m_fastSeekTimer->setInterval(100);
+            });
+
+    auto configureFastSeekButton =
+        [this](QPushButton *button, qint64 offset) {
+            connect(button, &QPushButton::pressed,
+                    this, [this, offset]() {
+                        m_fastSeekOffset = offset;
+                        m_fastSeekTriggered = false;
+                        m_fastSeekTimer->setInterval(300);
+                        m_fastSeekTimer->start();
+                    });
+
+            connect(button, &QPushButton::released,
+                    this, [this, offset]() {
+                        m_fastSeekTimer->stop();
+
+                        if (!m_fastSeekTriggered) {
+                            seekBy(offset > 0
+                                       ? kSeekStepMicroseconds
+                                       : -kSeekStepMicroseconds);
+                        }
+
+                        m_fastSeekOffset = 0;
+                        m_fastSeekTriggered = false;
+                    });
+        };
+
+    configureFastSeekButton(m_rewindButton, -1'000'000);
+    configureFastSeekButton(m_fastForwardButton, 1'000'000);
+
     connect(m_positionSlider, &QSlider::sliderReleased, this, [this]() {
         seekTo(m_positionSlider->value());
     });
@@ -863,6 +919,8 @@ void MediaController::updatePlayerView()
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
+        m_rewindButton->setEnabled(false);
+        m_fastForwardButton->setEnabled(false);
         return;
     }
 
@@ -871,6 +929,10 @@ void MediaController::updatePlayerView()
     const QVariantMap data = metadata(player);
     const QString status = player.property("PlaybackStatus").toString();
     const QVariant volume = player.property("Volume");
+    const bool canSeek = player.property("CanSeek").toBool();
+
+    m_rewindButton->setEnabled(canSeek);
+    m_fastForwardButton->setEnabled(canSeek);
 
     const bool volumeAvailable = volume.isValid();
     const bool muted = volumeAvailable && volume.toDouble() <= 0.001;
@@ -931,8 +993,7 @@ void MediaController::updatePlayerView()
             m_updatingSlider = false;
         }
 
-        m_positionSlider->setEnabled(
-            player.property("CanSeek").toBool());
+        m_positionSlider->setEnabled(canSeek);
     } else {
         m_timeLabel->setText(QStringLiteral("--:-- / --:--"));
         m_positionSlider->setEnabled(false);
