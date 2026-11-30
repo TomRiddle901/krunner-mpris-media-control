@@ -17,6 +17,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QFontMetrics>
+#include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
 #include <QHash>
@@ -983,6 +984,12 @@ MediaController::MediaController(QWidget *parent)
     volumeLayout->addWidget(m_volumeLabel);
 
     // --- 6. FOOTER ---
+    auto *divider = new QFrame(cardWidget);
+    divider->setFrameShape(QFrame::HLine);
+    divider->setFixedHeight(1);
+    divider->setStyleSheet(QStringLiteral(
+        "background-color: rgba(128, 128, 128, 0.16); border: none;"));
+
     const QString footerButtonStyle = QStringLiteral(
         "QPushButton {"
         "    background: transparent;"
@@ -1041,9 +1048,12 @@ MediaController::MediaController(QWidget *parent)
         "    background: rgba(220, 53, 69, 0.24);"
         "}"));
 
-    m_refreshButton->hide();
-    m_hideButton->hide();
-    m_quitButton->hide();
+    auto *bottomLayout = new QHBoxLayout;
+    bottomLayout->setSpacing(4);
+    bottomLayout->addWidget(m_refreshButton);
+    bottomLayout->addWidget(m_hideButton);
+    bottomLayout->addStretch();
+    bottomLayout->addWidget(m_quitButton);
 
     // --- ASSEMBLAGGIO LAYOUT ---
     mainLayout->addLayout(headerLayout);
@@ -1054,6 +1064,10 @@ MediaController::MediaController(QWidget *parent)
     mainLayout->addLayout(buttonsLayout);
     mainLayout->addSpacing(8);
     mainLayout->addLayout(volumeLayout);
+    mainLayout->addSpacing(8);
+    mainLayout->addWidget(divider);
+    mainLayout->addSpacing(6);
+    mainLayout->addLayout(bottomLayout);
 
     // Connessioni segnali
     connect(m_playerSelector, &QComboBox::currentIndexChanged,
