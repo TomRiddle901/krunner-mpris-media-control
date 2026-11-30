@@ -638,6 +638,33 @@ MediaController::MediaController(QWidget *parent)
     volumeLayout->addWidget(m_volumeLabel);
     mainLayout->addLayout(volumeLayout);
     mainLayout->addLayout(buttons);
+
+    auto *quitButton = new QPushButton(
+        style()->standardIcon(QStyle::SP_DialogCloseButton),
+        QStringLiteral("Esci"),
+        central);
+    quitButton->setCursor(Qt::PointingHandCursor);
+    quitButton->setStyleSheet(QStringLiteral(
+        "QPushButton {"
+        "background: transparent;"
+        "border: none;"
+        "border-radius: 8px;"
+        "padding: 6px 12px;"
+        "color: palette(mid);"
+        "}"
+        "QPushButton:hover {"
+        "background: rgba(220, 50, 50, 0.12);"
+        "color: #e05050;"
+        "}"));
+    connect(quitButton, &QPushButton::clicked,
+            qApp, &QApplication::quit);
+
+    auto *bottomLayout = new QHBoxLayout;
+    bottomLayout->addStretch();
+    bottomLayout->addWidget(quitButton);
+    mainLayout->addSpacing(8);
+    mainLayout->addLayout(bottomLayout);
+
     setCentralWidget(central);
 
     connect(m_playerSelector, &QComboBox::currentIndexChanged,
