@@ -903,26 +903,12 @@ MediaController::MediaController(QWidget *parent)
     buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
     buttonsLayout->addStretch(1);
 
-    // --- 5. RIGA VOLUME (Muto integrato + Slider + Percentuale) ---
-    m_muteButton = new QPushButton(cardWidget);
+    // --- 5. RIGA VOLUME ---
+    m_muteButton = new QPushButton(QStringLiteral("Audio"), cardWidget);
     m_muteButton->setFocusPolicy(Qt::NoFocus);
     m_muteButton->setCursor(Qt::PointingHandCursor);
-    m_muteButton->setIconSize(QSize(17, 17));
+    m_muteButton->setIconSize(QSize(13, 13));
     m_muteButton->setToolTip(QStringLiteral("Attiva / Disattiva audio (M)"));
-    m_muteButton->setStyleSheet(QStringLiteral(
-        "QPushButton {"
-        "    background: transparent;"
-        "    border: none;"
-        "    border-radius: 13px;"
-        "    min-width: 26px; max-width: 26px;"
-        "    min-height: 26px; max-height: 26px;"
-        "}"
-        "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.16);"
-        "}"
-        "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.28);"
-        "}"));
 
     m_volumeSlider = new QSlider(Qt::Horizontal, cardWidget);
     m_volumeSlider->setRange(0, 100);
@@ -1253,6 +1239,7 @@ void MediaController::applyThemeStyles()
         .arg(fg.blue());
 
     m_refreshButton->setStyleSheet(footerButtonStyle);
+    m_muteButton->setStyleSheet(footerButtonStyle);
     m_hideButton->setStyleSheet(footerButtonStyle);
 
     m_quitButton->setStyleSheet(QStringLiteral(
@@ -1295,8 +1282,8 @@ void MediaController::applyDynamicIcons()
 
     m_muteButton->setIcon(drawMediaGlyph(
         m_isMuted ? MediaGlyph::VolumeMuted : MediaGlyph::VolumeHigh,
-        m_isMuted ? QColor(QStringLiteral("#e05260")) : fg,
-        17,
+        m_isMuted ? QColor(QStringLiteral("#e05260")) : mutedIconCol,
+        13,
         dpr));
 
     m_refreshButton->setIcon(drawMediaGlyph(MediaGlyph::Refresh, mutedIconCol, 13, dpr));
