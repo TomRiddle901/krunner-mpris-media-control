@@ -15,6 +15,13 @@ All notable changes to this project are documented in this file.
 - Add rewind and fast-forward buttons that seek 5 seconds on click and
   continuously while held.
 
+### Changed
+
+- Apply consistent flat styling to the footer buttons and show visible feedback
+  while refreshing players.
+- Hide the player selector when no MPRIS players are available and wrap long
+  track titles to keep the controller layout compact.
+
 ## [2.1.4] - 2026-11-28
 
 ### Changed
