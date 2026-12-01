@@ -1840,7 +1840,7 @@ void MediaController::updatePlayerView()
     updatePlaybackModes();
     const QVariantMap data = metadata(player);
     const QString status = player.property("PlaybackStatus").toString();
-    const QVariant volume = player.property("Volume");
+    const QVariant volume = unwrapDbusValue(player.property("Volume"));
     const bool canSeek = player.property("CanSeek").toBool();
 
     updateStatusBadge(status, true);
@@ -2081,8 +2081,11 @@ void MediaController::adjustVolume(double offset)
     if (service.isEmpty())
         return;
 
-    QDBusInterface player(service, kRootPath, kPlayerInterface,
-                          QDBusConnection::sessionBus());
+    QDBusInterface player(
+        service,
+        kRootPath,
+        kPlayerInterface,
+        QDBusConnection::sessionBus());
 
     if (!player.isValid()) {
         qWarning() << "Impossibile raggiungere il lettore MPRIS:"
@@ -2090,15 +2093,20 @@ void MediaController::adjustVolume(double offset)
         return;
     }
 
-    const QVariant currentVolume = player.property("Volume");
+    const QVariant currentVolume =
+        unwrapDbusValue(player.property("Volume"));
 
-    if (!currentVolume.isValid()) {
-        qWarning() << "Proprietà Volume non disponibile per:"
-                   << service;
+    if (!currentVolume.isValid() || !currentVolume.canConvert<double>()) {
+        qWarning() << "Proprietà Volume non disponibile:" << service;
         return;
     }
 
-    setPlayerVolume(currentVolume.toDouble() + offset);
+    const int currentPercent = qRound(
+        qBound(0.0, currentVolume.toDouble(), 1.0) * 100.0);
+    const int step = qRound(offset * 100.0);
+    const int newPercent = qBound(0, currentPercent + step, 100);
+
+    setPlayerVolume(newPercent / 100.0);
 }
 
 void MediaController::setPlayerVolume(double volume)

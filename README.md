@@ -118,6 +118,8 @@ volume, and keep it between 0% and 100%.
 Volume values reported as 99% or higher are treated and displayed as 100% to
 account for players that report a value slightly below maximum after a
 maximum-volume request.
+Wrapped D-Bus volume values are unwrapped before updating the slider and
+percentage or applying volume adjustments.
 
 The controller remains active in the system tray while its popup is hidden.
 
