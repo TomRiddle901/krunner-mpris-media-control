@@ -800,17 +800,17 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_artistLabel->setStyleSheet(
         "font-size: 13px;"
-        "font-weight: 500;"
-        "color: white;");
+        "font-weight: 600;"
+        "color: #FFFFFF;");
 
     m_albumLabel = new QLabel(cardWidget);
     m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_albumLabel->setMinimumHeight(20);
     m_albumLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_albumLabel->setStyleSheet(
-        "font-size: 13px;"
-        "font-weight: 500;"
-        "color: white;");
+        "font-size: 12px;"
+        "font-weight: 400;"
+        "color: #B0B0B0;");
 
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
