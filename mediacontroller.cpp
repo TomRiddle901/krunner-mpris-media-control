@@ -253,8 +253,8 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
 
         // Numero 1 esterno, in basso a destra
         painter.setPen(color);
-        painter.setFont(QFont(QStringLiteral("Sans Serif"), 11, QFont::Bold));
-        painter.drawText(QRectF(15, 13, 9, 10),
+        painter.setFont(QFont(QStringLiteral("Sans Serif"), 13, QFont::Bold));
+        painter.drawText(QRectF(14, 11, 10, 13),
                          Qt::AlignCenter,
                          QStringLiteral("1"));
 
