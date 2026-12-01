@@ -49,6 +49,9 @@ private:
     void adjustVolume(double offset);
     void setPlayerVolume(double volume);
     void toggleMute();
+    void toggleShuffle();
+    void cycleRepeatMode();
+    void updatePlaybackModes();
     void seekBy(qint64 offset);
     void seekTo(int position);
 
@@ -81,6 +84,8 @@ private:
     QPushButton *m_nextButton = nullptr;
     QPushButton *m_rewindButton = nullptr;
     QPushButton *m_fastForwardButton = nullptr;
+    QPushButton *m_shuffleButton = nullptr;
+    QPushButton *m_repeatButton = nullptr;
     QPushButton *m_muteButton = nullptr;
     QPushButton *m_hideButton = nullptr;
     QPushButton *m_quitButton = nullptr;
@@ -96,12 +101,14 @@ private:
     bool m_fastSeekTriggered = false;
     bool m_isPlaying = false;
     bool m_isMuted = false;
+    bool m_shuffleEnabled = false;
     bool m_draggingWindow = false;
 
     QPoint m_dragOffset;
     qint64 m_fastSeekOffset = 0;
     double m_previousVolume = 1.0;
 
+    QString m_loopStatus = QStringLiteral("None");
     QString m_lastArtworkKey;
     QPixmap m_cachedArtwork;
 };
