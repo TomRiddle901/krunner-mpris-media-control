@@ -62,6 +62,8 @@ enum class MediaGlyph {
     Repeat,
     RepeatOne,
     VolumeHigh,
+    VolumeDown,
+    VolumeUp,
     VolumeMuted,
     Refresh,
     Minimize,
@@ -262,6 +264,8 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
         break;
     }
     case MediaGlyph::VolumeHigh:
+    case MediaGlyph::VolumeDown:
+    case MediaGlyph::VolumeUp:
     case MediaGlyph::VolumeMuted: {
         painter.setPen(Qt::NoPen);
         QPainterPath speaker;
@@ -279,9 +283,22 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
         if (glyph == MediaGlyph::VolumeHigh) {
             painter.drawArc(QRectF(s * 0.44, c - s * 0.16, s * 0.22, s * 0.32), -55 * 16, 110 * 16);
             painter.drawArc(QRectF(s * 0.46, c - s * 0.28, s * 0.36, s * 0.56), -55 * 16, 110 * 16);
-        } else {
+        } else if (glyph == MediaGlyph::VolumeMuted) {
             painter.drawLine(QPointF(s * 0.60, c - s * 0.13), QPointF(s * 0.82, c + s * 0.13));
             painter.drawLine(QPointF(s * 0.82, c - s * 0.13), QPointF(s * 0.60, c + s * 0.13));
+        } else {
+            const qreal x = s * 0.72;
+            const qreal halfWidth = s * 0.11;
+
+            painter.drawLine(
+                QPointF(x - halfWidth, c),
+                QPointF(x + halfWidth, c));
+
+            if (glyph == MediaGlyph::VolumeUp) {
+                painter.drawLine(
+                    QPointF(x, c - halfWidth),
+                    QPointF(x, c + halfWidth));
+            }
         }
         break;
     }
@@ -1040,6 +1057,35 @@ MediaController::MediaController(QWidget *parent)
     m_muteButton->setIconSize(QSize(13, 13));
     m_muteButton->setToolTip(QStringLiteral("Attiva / Disattiva audio (M)"));
 
+    m_volumeDownButton = new QPushButton(cardWidget);
+    m_volumeUpButton = new QPushButton(cardWidget);
+
+    for (QPushButton *button : {m_volumeDownButton, m_volumeUpButton}) {
+        button->setFixedSize(28, 28);
+        button->setIconSize(QSize(17, 17));
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setCursor(Qt::PointingHandCursor);
+    }
+
+    m_volumeDownButton->setToolTip(QStringLiteral("Abbassa volume del 5% (Ctrl+Giù)"));
+    m_volumeUpButton->setToolTip(QStringLiteral("Aumenta volume del 5% (Ctrl+Su)"));
+
+    const QString volumeAdjustStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: rgba(128, 128, 128, 0.16);"
+        "}"
+        "QPushButton:pressed {"
+        "    background: rgba(128, 128, 128, 0.28);"
+        "}");
+
+    m_volumeDownButton->setStyleSheet(volumeAdjustStyle);
+    m_volumeUpButton->setStyleSheet(volumeAdjustStyle);
+
     m_volumeSlider = new QSlider(Qt::Horizontal, cardWidget);
     m_volumeSlider->setRange(0, 100);
     m_volumeSlider->setValue(100);
@@ -1092,9 +1138,11 @@ MediaController::MediaController(QWidget *parent)
     m_volumeSlider->setStyleSheet(sliderStyle);
 
     auto *volumeLayout = new QHBoxLayout;
-    volumeLayout->setSpacing(8);
+    volumeLayout->setSpacing(6);
     volumeLayout->addWidget(m_muteButton);
+    volumeLayout->addWidget(m_volumeDownButton);
     volumeLayout->addWidget(m_volumeSlider, 1);
+    volumeLayout->addWidget(m_volumeUpButton);
     volumeLayout->addWidget(m_volumeLabel);
 
     // --- 6. AZIONI SECONDARIE ---
@@ -1188,6 +1236,10 @@ MediaController::MediaController(QWidget *parent)
             this, &MediaController::toggleShuffle);
     connect(m_muteButton, &QPushButton::clicked,
             this, &MediaController::toggleMute);
+    connect(m_volumeDownButton, &QPushButton::clicked,
+            this, [this]() { adjustVolume(-0.05); });
+    connect(m_volumeUpButton, &QPushButton::clicked,
+            this, [this]() { adjustVolume(0.05); });
     connect(m_hideButton, &QPushButton::clicked,
             this, &QWidget::hide);
     connect(m_quitButton, &QPushButton::clicked,
@@ -1450,6 +1502,10 @@ void MediaController::applyDynamicIcons()
         m_isMuted ? QColor(QStringLiteral("#e05260")) : mutedIconCol,
         13,
         dpr));
+    m_volumeDownButton->setIcon(
+        drawMediaGlyph(MediaGlyph::VolumeDown, mutedIconCol, 17, dpr));
+    m_volumeUpButton->setIcon(
+        drawMediaGlyph(MediaGlyph::VolumeUp, mutedIconCol, 17, dpr));
 
     m_refreshAction->setIcon(drawMediaGlyph(MediaGlyph::Refresh, mutedIconCol, 13, dpr));
     m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, mutedIconCol, 16, dpr));
@@ -1767,6 +1823,8 @@ void MediaController::updatePlayerView()
         m_shuffleButton->setEnabled(false);
         m_repeatButton->setEnabled(false);
         m_muteButton->setEnabled(false);
+        m_volumeDownButton->setEnabled(false);
+        m_volumeUpButton->setEnabled(false);
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
         m_nextButton->setEnabled(false);
@@ -1799,6 +1857,8 @@ void MediaController::updatePlayerView()
         applyDynamicIcons();
 
     m_muteButton->setEnabled(volumeAvailable);
+    m_volumeDownButton->setEnabled(volumeAvailable);
+    m_volumeUpButton->setEnabled(volumeAvailable);
 
     if (!m_volumeSlider->isSliderDown()) {
         m_updatingVolume = true;

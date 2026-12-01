@@ -13,6 +13,8 @@ All notable changes to this project are documented in this file.
   or playlist.
 - Disable shuffle or repeat controls when the selected player does not expose
   the corresponding MPRIS property.
+- Add volume down/up buttons that adjust the selected player's volume by 5%;
+  disable them when the player does not expose MPRIS `Volume`.
 
 ### Changed
 

@@ -16,6 +16,8 @@ A standalone Qt Widgets application for controlling MPRIS-compatible media playe
 - Click the playback track to seek directly or drag the slider; periodic
   updates do not move it while dragging;
 - Per-player volume slider and current volume display;
+- Dedicated volume down/up buttons adjust the selected player's volume in
+  5% increments;
 - Automatic playback information updates;
 - Popup hiding when the window loses focus;
 - System tray integration;

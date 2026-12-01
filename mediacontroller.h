@@ -87,6 +87,8 @@ private:
     QPushButton *m_shuffleButton = nullptr;
     QPushButton *m_repeatButton = nullptr;
     QPushButton *m_muteButton = nullptr;
+    QPushButton *m_volumeDownButton = nullptr;
+    QPushButton *m_volumeUpButton = nullptr;
     QPushButton *m_hideButton = nullptr;
     QPushButton *m_quitButton = nullptr;
     QAction *m_refreshAction = nullptr;
