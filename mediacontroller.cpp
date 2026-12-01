@@ -801,7 +801,7 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel->setStyleSheet(
         "font-size: 13px;"
         "font-weight: 500;"
-        "color: palette(mid);");
+        "color: white;");
 
     m_albumLabel = new QLabel(cardWidget);
     m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -810,7 +810,7 @@ MediaController::MediaController(QWidget *parent)
     m_albumLabel->setStyleSheet(
         "font-size: 13px;"
         "font-weight: 500;"
-        "color: palette(mid);");
+        "color: white;");
 
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
