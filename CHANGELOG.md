@@ -16,8 +16,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- Redesign the repeat and repeat-one icons with two-way arrows and a more
-  prominent `1` for single-track repeat.
+- Redesign the repeat icons with larger two-way arrows and a prominent `1` for
+  single-track repeat.
 
 ## [2.1.5] - 2026-11-30
 
