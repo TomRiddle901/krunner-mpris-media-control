@@ -983,6 +983,8 @@ MediaController::MediaController(QWidget *parent)
     m_nextButton->setToolTip(QStringLiteral("Brano successivo (Ctrl+Destra)"));
     m_fastForwardButton->setToolTip(
         QStringLiteral("Avanti veloce: clic +5s, tieni premuto per avanzare"));
+    m_repeatButton->setToolTip(QStringLiteral("Ripetizione"));
+    m_shuffleButton->setToolTip(QStringLiteral("Riproduzione casuale"));
 
     const QString secondaryTransportStyle = QStringLiteral(
         "QPushButton {"
@@ -1003,6 +1005,8 @@ MediaController::MediaController(QWidget *parent)
     m_previousButton->setStyleSheet(secondaryTransportStyle);
     m_nextButton->setStyleSheet(secondaryTransportStyle);
     m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
+    m_repeatButton->setStyleSheet(secondaryTransportStyle);
+    m_shuffleButton->setStyleSheet(secondaryTransportStyle);
 
     auto *buttonsLayout = new QHBoxLayout;
     buttonsLayout->setSpacing(10);
@@ -1401,6 +1405,10 @@ void MediaController::applyDynamicIcons()
     m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, fg, 20, dpr));
     m_nextButton->setIcon(drawMediaGlyph(MediaGlyph::Next, fg, 20, dpr));
     m_fastForwardButton->setIcon(drawMediaGlyph(MediaGlyph::FastForward, fg, 18, dpr));
+    m_repeatButton->setIcon(
+        drawMediaGlyph(MediaGlyph::Repeat, mutedIconCol, 20, dpr));
+    m_shuffleButton->setIcon(
+        drawMediaGlyph(MediaGlyph::Shuffle, mutedIconCol, 20, dpr));
 
     m_playPauseButton->setIcon(drawMediaGlyph(
         m_isPlaying ? MediaGlyph::Pause : MediaGlyph::Play,
