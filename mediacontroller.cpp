@@ -200,22 +200,26 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
     }
     case MediaGlyph::Repeat: {
         painter.save();
-        painter.scale(s / 20.0, s / 20.0);
+        painter.scale(s / 24.0, s / 24.0);
 
         QPainterPath path;
-        path.moveTo(15, 7);
-        path.lineTo(15, 5);
-        path.lineTo(17, 7);
-        path.lineTo(15, 9);
+        // Freccia superiore: da sinistra verso destra
+        path.moveTo(6, 8);
+        path.lineTo(17, 8);
+        path.lineTo(17, 5);
+        path.lineTo(21, 9);
+        path.lineTo(17, 13);
+        path.lineTo(17, 10);
+        path.lineTo(6, 10);
 
-        path.moveTo(15, 7);
-        path.lineTo(7, 7);
-        path.cubicTo(3, 7, 3, 13, 7, 13);
-        path.lineTo(15, 13);
-
-        path.moveTo(5, 11);
-        path.lineTo(5, 13);
+        // Freccia inferiore: da destra verso sinistra
+        path.moveTo(18, 16);
+        path.lineTo(7, 16);
+        path.lineTo(7, 19);
+        path.lineTo(3, 15);
         path.lineTo(7, 11);
+        path.lineTo(7, 14);
+        path.lineTo(18, 14);
 
         painter.drawPath(path);
 
@@ -224,26 +228,32 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
     }
     case MediaGlyph::RepeatOne: {
         painter.save();
-        painter.scale(s / 20.0, s / 20.0);
+        painter.scale(s / 24.0, s / 24.0);
 
         QPainterPath path;
-        path.moveTo(15, 5);
-        path.lineTo(17, 7);
-        path.lineTo(15, 9);
+        // Freccia superiore
+        path.moveTo(6, 6);
+        path.lineTo(17, 6);
+        path.lineTo(17, 3);
+        path.lineTo(21, 7);
+        path.lineTo(17, 11);
+        path.lineTo(17, 8);
+        path.lineTo(6, 8);
 
-        path.moveTo(15, 7);
-        path.lineTo(7, 7);
-        path.cubicTo(3, 7, 3, 13, 7, 13);
-        path.lineTo(15, 13);
-
-        path.moveTo(5, 11);
-        path.lineTo(5, 13);
-        path.lineTo(7, 11);
+        // Freccia inferiore
+        path.moveTo(18, 18);
+        path.lineTo(7, 18);
+        path.lineTo(7, 21);
+        path.lineTo(3, 17);
+        path.lineTo(7, 13);
+        path.lineTo(7, 16);
+        path.lineTo(18, 16);
 
         painter.drawPath(path);
 
+        painter.setPen(color);
         painter.setFont(QFont(QStringLiteral("Sans Serif"), 9, QFont::Bold));
-        painter.drawText(QRectF(8, 8, 5, 7),
+        painter.drawText(QRectF(9, 8, 6, 8),
                          Qt::AlignCenter,
                          QStringLiteral("1"));
 

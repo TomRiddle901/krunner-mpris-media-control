@@ -16,8 +16,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
-- Refine the repeat and repeat-one icons to make the selected repeat mode
-  clearer.
+- Redesign the repeat and repeat-one icons with two-way arrows and a more
+  prominent `1` for single-track repeat.
 
 ## [2.1.5] - 2026-11-30
 

@@ -11,7 +11,8 @@ A standalone Qt Widgets application for controlling MPRIS-compatible media playe
 - Rewind and fast-forward buttons: click to seek 5 seconds or hold to seek
   continuously;
 - Shuffle and repeat controls for players that support the MPRIS `Shuffle` and
-  `LoopStatus` properties; repeat cycles through off, current track and playlist;
+  `LoopStatus` properties; repeat cycles through off, current track and playlist,
+  with distinct icons showing the selected mode;
 - Click the playback track to seek directly or drag the slider; periodic
   updates do not move it while dragging;
 - Per-player volume slider and current volume display;
