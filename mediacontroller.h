@@ -66,6 +66,7 @@ private:
 
     QLabel *m_titleLabel = nullptr;
     QLabel *m_artistLabel = nullptr;
+    QLabel *m_albumLabel = nullptr;
     QLabel *m_technicalLabel = nullptr;
     QLabel *m_artworkLabel = nullptr;
     QLabel *m_timeLabel = nullptr;

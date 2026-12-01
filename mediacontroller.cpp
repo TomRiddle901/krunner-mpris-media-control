@@ -799,6 +799,11 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel->setStyleSheet(QStringLiteral(
         "font-size: 13px; font-weight: 500; color: palette(mid);"));
 
+    m_albumLabel = new QLabel(cardWidget);
+    m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_albumLabel->setStyleSheet(QStringLiteral(
+        "font-size: 13px; font-weight: 500; color: palette(mid);"));
+
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_technicalLabel->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
@@ -816,6 +821,7 @@ MediaController::MediaController(QWidget *parent)
     detailsLayout->setSpacing(4);
     detailsLayout->addWidget(m_titleLabel);
     detailsLayout->addWidget(m_artistLabel);
+    detailsLayout->addWidget(m_albumLabel);
     detailsLayout->addSpacing(2);
     detailsLayout->addWidget(m_technicalLabel, 0, Qt::AlignLeft);
 
@@ -1526,6 +1532,8 @@ void MediaController::updatePlayerView()
         updateStatusBadge(QString(), false);
         m_titleLabel->setText(QStringLiteral("Nessun lettore MPRIS attivo"));
         m_artistLabel->setText(QStringLiteral("Avvia un player per iniziare"));
+        m_albumLabel->clear();
+        m_albumLabel->hide();
         m_technicalLabel->clear();
         m_technicalLabel->hide();
         updateArtwork({});
@@ -1648,15 +1656,11 @@ void MediaController::updatePlayerView()
             album = fileMetadata.second;
     }
 
-    QString subtitle;
-    if (!artist.isEmpty() && !album.isEmpty())
-        subtitle = artist + QStringLiteral("  ·  ") + album;
-    else
-        subtitle = artist.isEmpty() ? album : artist;
-
     m_titleLabel->setText(elideMultiline(title, m_titleLabel->font(), detailsMaxWidth, 2));
-    m_artistLabel->setText(elideMultiline(subtitle, m_artistLabel->font(), detailsMaxWidth, 1));
-    m_artistLabel->setVisible(!subtitle.isEmpty());
+    m_artistLabel->setText(elideMultiline(artist, m_artistLabel->font(), detailsMaxWidth, 1));
+    m_artistLabel->setVisible(!artist.isEmpty());
+    m_albumLabel->setText(elideMultiline(album, m_albumLabel->font(), detailsMaxWidth, 1));
+    m_albumLabel->setVisible(!album.isEmpty());
 
     const QString tech = technicalMetadata(data);
     m_technicalLabel->setText(elideMultiline(tech, m_technicalLabel->font(), detailsMaxWidth - 14, 1));
