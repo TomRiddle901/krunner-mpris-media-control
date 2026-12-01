@@ -796,13 +796,23 @@ MediaController::MediaController(QWidget *parent)
 
     m_artistLabel = new QLabel(cardWidget);
     m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    m_artistLabel->setStyleSheet(QStringLiteral(
-        "font-size: 13px; font-weight: 500; color: palette(mid);"));
+    m_artistLabel->setMinimumHeight(20);
+    m_artistLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    m_artistLabel->setStyleSheet(
+        "font-size: 13px;"
+        "font-weight: 600;"
+        "color: red;"
+        "background-color: rgba(255, 0, 0, 30);");
 
     m_albumLabel = new QLabel(cardWidget);
     m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    m_albumLabel->setStyleSheet(QStringLiteral(
-        "font-size: 13px; font-weight: 500; color: palette(mid);"));
+    m_albumLabel->setMinimumHeight(20);
+    m_albumLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    m_albumLabel->setStyleSheet(
+        "font-size: 13px;"
+        "font-weight: 600;"
+        "color: blue;"
+        "background-color: rgba(0, 0, 255, 30);");
 
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -1667,6 +1677,14 @@ void MediaController::updatePlayerView()
     m_artistLabel->setVisible(true);
     m_albumLabel->setText(elideMultiline(album, m_albumLabel->font(), detailsMaxWidth, 1));
     m_albumLabel->setVisible(true);
+
+    qDebug() << "ARTISTA:" << m_artistLabel->text()
+             << "Visibile:" << m_artistLabel->isVisible()
+             << "Dimensioni:" << m_artistLabel->size();
+
+    qDebug() << "ALBUM:" << m_albumLabel->text()
+             << "Visibile:" << m_albumLabel->isVisible()
+             << "Dimensioni:" << m_albumLabel->size();
 
     const QString tech = technicalMetadata(data);
     m_technicalLabel->setText(elideMultiline(tech, m_technicalLabel->font(), detailsMaxWidth - 14, 1));
