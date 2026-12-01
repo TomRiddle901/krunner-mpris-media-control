@@ -17,6 +17,7 @@
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
+#include <QFont>
 #include <QFontMetrics>
 #include <QGraphicsDropShadowEffect>
 #include <QHBoxLayout>
@@ -168,6 +169,83 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
             tri.closeSubpath();
             painter.drawPath(tri);
         }
+        break;
+    }
+    case MediaGlyph::Shuffle: {
+        painter.save();
+        painter.scale(s / 20.0, s / 20.0);
+
+        QPainterPath path;
+        path.moveTo(3, 6);
+        path.lineTo(5, 6);
+        path.cubicTo(9, 6, 11, 14, 15, 14);
+        path.lineTo(17, 14);
+
+        path.moveTo(14, 11);
+        path.lineTo(17, 14);
+        path.lineTo(14, 17);
+
+        path.moveTo(3, 14);
+        path.lineTo(5, 14);
+        path.cubicTo(7, 14, 9, 6, 15, 6);
+        path.lineTo(17, 6);
+
+        path.moveTo(14, 3);
+        path.lineTo(17, 6);
+        path.lineTo(14, 9);
+
+        painter.drawPath(path);
+        painter.restore();
+        break;
+    }
+    case MediaGlyph::Repeat: {
+        painter.save();
+        painter.scale(s / 20.0, s / 20.0);
+
+        QPainterPath path;
+        path.moveTo(15, 8);
+        path.lineTo(15, 6);
+        path.lineTo(17, 8);
+        path.lineTo(15, 10);
+
+        path.moveTo(15, 8);
+        path.lineTo(7, 8);
+        path.cubicTo(4, 8, 4, 12, 7, 12);
+        path.lineTo(15, 12);
+
+        path.moveTo(5, 10);
+        path.lineTo(5, 12);
+        path.lineTo(7, 10);
+
+        painter.drawPath(path);
+        painter.restore();
+        break;
+    }
+    case MediaGlyph::RepeatOne: {
+        painter.save();
+        painter.scale(s / 20.0, s / 20.0);
+
+        QPainterPath path;
+        path.moveTo(15, 8);
+        path.lineTo(15, 6);
+        path.lineTo(17, 8);
+        path.lineTo(15, 10);
+
+        path.moveTo(15, 8);
+        path.lineTo(7, 8);
+        path.cubicTo(4, 8, 4, 12, 7, 12);
+        path.lineTo(15, 12);
+
+        path.moveTo(5, 10);
+        path.lineTo(5, 12);
+        path.lineTo(7, 10);
+
+        painter.drawPath(path);
+
+        painter.setFont(QFont(QStringLiteral("Sans Serif"), 7, QFont::Bold));
+        painter.drawText(QRectF(7, 7, 6, 6), Qt::AlignCenter,
+                         QStringLiteral("1"));
+        painter.restore();
         break;
     }
     case MediaGlyph::VolumeHigh:
