@@ -1169,6 +1169,10 @@ MediaController::MediaController(QWidget *parent)
             this, [this]() { callPlayer(QStringLiteral("PlayPause")); });
     connect(m_nextButton, &QPushButton::clicked,
             this, [this]() { callPlayer(QStringLiteral("Next")); });
+    connect(m_repeatButton, &QPushButton::clicked,
+            this, &MediaController::cycleRepeatMode);
+    connect(m_shuffleButton, &QPushButton::clicked,
+            this, &MediaController::toggleShuffle);
     connect(m_muteButton, &QPushButton::clicked,
             this, &MediaController::toggleMute);
     connect(m_hideButton, &QPushButton::clicked,
@@ -1405,10 +1409,22 @@ void MediaController::applyDynamicIcons()
     m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, fg, 20, dpr));
     m_nextButton->setIcon(drawMediaGlyph(MediaGlyph::Next, fg, 20, dpr));
     m_fastForwardButton->setIcon(drawMediaGlyph(MediaGlyph::FastForward, fg, 18, dpr));
+    const QColor repeatColor =
+        m_loopStatus != QStringLiteral("None") ? accentCol : mutedIconCol;
+
+    const MediaGlyph repeatGlyph =
+        m_loopStatus == QStringLiteral("Track")
+            ? MediaGlyph::RepeatOne
+            : MediaGlyph::Repeat;
+
     m_repeatButton->setIcon(
-        drawMediaGlyph(MediaGlyph::Repeat, mutedIconCol, 20, dpr));
+        drawMediaGlyph(repeatGlyph, repeatColor, 20, dpr));
     m_shuffleButton->setIcon(
-        drawMediaGlyph(MediaGlyph::Shuffle, mutedIconCol, 20, dpr));
+        drawMediaGlyph(
+            MediaGlyph::Shuffle,
+            m_shuffleEnabled ? accentCol : mutedIconCol,
+            20,
+            dpr));
 
     m_playPauseButton->setIcon(drawMediaGlyph(
         m_isPlaying ? MediaGlyph::Pause : MediaGlyph::Play,
@@ -1426,6 +1442,78 @@ void MediaController::applyDynamicIcons()
     m_hideButton->setIcon(drawMediaGlyph(MediaGlyph::Minimize, mutedIconCol, 16, dpr));
     m_quitButton->setIcon(drawMediaGlyph(MediaGlyph::Quit, mutedIconCol, 16, dpr));
     m_moreButton->setIcon(drawMediaGlyph(MediaGlyph::More, mutedIconCol, 16, dpr));
+}
+
+void MediaController::updatePlaybackModes()
+{
+    const QString service = currentService();
+
+    if (service.isEmpty()) {
+        m_shuffleEnabled = false;
+        m_loopStatus = QStringLiteral("None");
+
+        m_shuffleButton->setEnabled(false);
+        m_repeatButton->setEnabled(false);
+
+        applyDynamicIcons();
+        return;
+    }
+
+    QDBusInterface player(
+        service,
+        kRootPath,
+        kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    if (!player.isValid()) {
+        m_shuffleButton->setEnabled(false);
+        m_repeatButton->setEnabled(false);
+        return;
+    }
+
+    const QVariant shuffleValue = player.property("Shuffle");
+    const QVariant loopValue = player.property("LoopStatus");
+
+    const bool shuffleAvailable = shuffleValue.isValid();
+    const bool repeatAvailable = loopValue.isValid();
+
+    const bool shuffle = shuffleAvailable && shuffleValue.toBool();
+
+    QString loopStatus = loopValue.toString();
+
+    if (loopStatus != QStringLiteral("Track") &&
+        loopStatus != QStringLiteral("Playlist")) {
+        loopStatus = QStringLiteral("None");
+    }
+
+    const bool stateChanged =
+        m_shuffleEnabled != shuffle ||
+        m_loopStatus != loopStatus;
+
+    m_shuffleEnabled = shuffle;
+    m_loopStatus = loopStatus;
+
+    m_shuffleButton->setEnabled(shuffleAvailable);
+    m_repeatButton->setEnabled(repeatAvailable);
+
+    m_shuffleButton->setToolTip(
+        shuffle
+            ? QStringLiteral("Riproduzione casuale: attiva")
+            : QStringLiteral("Riproduzione casuale: disattivata"));
+
+    if (loopStatus == QStringLiteral("Track")) {
+        m_repeatButton->setToolTip(
+            QStringLiteral("Ripetizione: brano corrente"));
+    } else if (loopStatus == QStringLiteral("Playlist")) {
+        m_repeatButton->setToolTip(
+            QStringLiteral("Ripetizione: playlist"));
+    } else {
+        m_repeatButton->setToolTip(
+            QStringLiteral("Ripetizione: disattivata"));
+    }
+
+    if (stateChanged)
+        applyDynamicIcons();
 }
 
 void MediaController::updateSelectorStyle(bool multiplePlayers)
@@ -1658,7 +1746,13 @@ void MediaController::updatePlayerView()
         m_updatingVolume = false;
         m_isPlaying = false;
         m_isMuted = false;
+        m_shuffleEnabled = false;
+        m_loopStatus = QStringLiteral("None");
+
         applyDynamicIcons();
+
+        m_shuffleButton->setEnabled(false);
+        m_repeatButton->setEnabled(false);
         m_muteButton->setEnabled(false);
         m_playPauseButton->setEnabled(false);
         m_previousButton->setEnabled(false);
@@ -1670,6 +1764,7 @@ void MediaController::updatePlayerView()
 
     QDBusInterface player(service, kRootPath, kPlayerInterface,
                           QDBusConnection::sessionBus());
+    updatePlaybackModes();
     const QVariantMap data = metadata(player);
     const QString status = player.property("PlaybackStatus").toString();
     const QVariant volume = player.property("Volume");
@@ -1993,6 +2088,106 @@ void MediaController::toggleMute()
     } else {
         setPlayerVolume(m_previousVolume);
     }
+}
+
+void MediaController::toggleShuffle()
+{
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(
+        service, kRootPath, kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    if (!player.isValid())
+        return;
+
+    const QVariant currentShuffle = player.property("Shuffle");
+
+    if (!currentShuffle.isValid()) {
+        qWarning() << "Proprietà Shuffle non disponibile:" << service;
+        return;
+    }
+
+    const bool newValue = !currentShuffle.toBool();
+
+    QDBusInterface properties(
+        service,
+        kPropertiesPath,
+        kPropertiesInterface,
+        QDBusConnection::sessionBus());
+
+    const QDBusReply<void> reply =
+        properties.call(
+            QStringLiteral("Set"),
+            QString::fromLatin1(kPlayerInterface),
+            QStringLiteral("Shuffle"),
+            QVariant::fromValue(QDBusVariant(newValue)));
+
+    if (!reply.isValid()) {
+        qWarning() << "Errore durante la modifica di Shuffle:"
+                   << reply.error().message();
+        return;
+    }
+
+    updatePlaybackModes();
+}
+
+void MediaController::cycleRepeatMode()
+{
+    const QString service = currentService();
+
+    if (service.isEmpty())
+        return;
+
+    QDBusInterface player(
+        service, kRootPath, kPlayerInterface,
+        QDBusConnection::sessionBus());
+
+    if (!player.isValid())
+        return;
+
+    const QVariant currentLoop = player.property("LoopStatus");
+
+    if (!currentLoop.isValid()) {
+        qWarning() << "Proprietà LoopStatus non disponibile:" << service;
+        return;
+    }
+
+    const QString currentStatus = currentLoop.toString();
+
+    QString nextStatus;
+
+    if (currentStatus == QStringLiteral("None")) {
+        nextStatus = QStringLiteral("Track");
+    } else if (currentStatus == QStringLiteral("Track")) {
+        nextStatus = QStringLiteral("Playlist");
+    } else {
+        nextStatus = QStringLiteral("None");
+    }
+
+    QDBusInterface properties(
+        service,
+        kPropertiesPath,
+        kPropertiesInterface,
+        QDBusConnection::sessionBus());
+
+    const QDBusReply<void> reply =
+        properties.call(
+            QStringLiteral("Set"),
+            QString::fromLatin1(kPlayerInterface),
+            QStringLiteral("LoopStatus"),
+            QVariant::fromValue(QDBusVariant(nextStatus)));
+
+    if (!reply.isValid()) {
+        qWarning() << "Errore durante la modifica di LoopStatus:"
+                   << reply.error().message();
+        return;
+    }
+
+    updatePlaybackModes();
 }
 
 void MediaController::seekBy(qint64 offset)
