@@ -948,15 +948,22 @@ MediaController::MediaController(QWidget *parent)
     progressLayout->addLayout(timestampsLayout);
 
     // --- 4. CONTROLLI DI RIPRODUZIONE ---
+    m_repeatButton = new QPushButton(cardWidget);
     m_rewindButton = new QPushButton(cardWidget);
     m_previousButton = new QPushButton(cardWidget);
     m_playPauseButton = new QPushButton(cardWidget);
     m_nextButton = new QPushButton(cardWidget);
     m_fastForwardButton = new QPushButton(cardWidget);
+    m_shuffleButton = new QPushButton(cardWidget);
 
     const QList<QPushButton *> transportButtons = {
-        m_rewindButton, m_previousButton, m_playPauseButton,
-        m_nextButton, m_fastForwardButton
+        m_shuffleButton,
+        m_previousButton,
+        m_rewindButton,
+        m_playPauseButton,
+        m_fastForwardButton,
+        m_nextButton,
+        m_repeatButton
     };
     for (QPushButton *btn : transportButtons) {
         btn->setFocusPolicy(Qt::NoFocus);
@@ -1000,11 +1007,13 @@ MediaController::MediaController(QWidget *parent)
     auto *buttonsLayout = new QHBoxLayout;
     buttonsLayout->setSpacing(10);
     buttonsLayout->addStretch(1);
+    buttonsLayout->addWidget(m_shuffleButton, 0, Qt::AlignVCenter);
     buttonsLayout->addWidget(m_previousButton, 0, Qt::AlignVCenter);
     buttonsLayout->addWidget(m_rewindButton, 0, Qt::AlignVCenter);
     buttonsLayout->addWidget(m_playPauseButton, 0, Qt::AlignVCenter);
     buttonsLayout->addWidget(m_fastForwardButton, 0, Qt::AlignVCenter);
     buttonsLayout->addWidget(m_nextButton, 0, Qt::AlignVCenter);
+    buttonsLayout->addWidget(m_repeatButton, 0, Qt::AlignVCenter);
     buttonsLayout->addStretch(1);
 
     // --- 5. RIGA VOLUME ---
