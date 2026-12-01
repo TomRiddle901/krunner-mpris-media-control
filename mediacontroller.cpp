@@ -1051,10 +1051,11 @@ MediaController::MediaController(QWidget *parent)
     buttonsLayout->addStretch(1);
 
     // --- 5. RIGA VOLUME ---
-    m_muteButton = new QPushButton(QStringLiteral("Audio"), cardWidget);
+    m_muteButton = new QPushButton(cardWidget);
+    m_muteButton->setFixedSize(28, 28);
     m_muteButton->setFocusPolicy(Qt::NoFocus);
     m_muteButton->setCursor(Qt::PointingHandCursor);
-    m_muteButton->setIconSize(QSize(13, 13));
+    m_muteButton->setIconSize(QSize(17, 17));
     m_muteButton->setToolTip(QStringLiteral("Attiva / Disattiva audio (M)"));
 
     m_volumeDownButton = new QPushButton(cardWidget);
@@ -1139,11 +1140,12 @@ MediaController::MediaController(QWidget *parent)
 
     auto *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(6);
-    volumeLayout->addWidget(m_muteButton);
     volumeLayout->addWidget(m_volumeDownButton);
     volumeLayout->addWidget(m_volumeSlider, 1);
     volumeLayout->addWidget(m_volumeUpButton);
     volumeLayout->addWidget(m_volumeLabel);
+    volumeLayout->addSpacing(6);
+    volumeLayout->addWidget(m_muteButton);
 
     // --- 6. AZIONI SECONDARIE ---
     m_hideButton = new QPushButton(QStringLiteral("Nascondi"), cardWidget);

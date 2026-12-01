@@ -18,6 +18,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Make the mute control icon-only and place it after the volume slider and
+  adjustment buttons.
 - Redesign the repeat icons with larger two-way arrows and a prominent `1` for
   single-track repeat, positioned outside the arrows at the lower right.
 - Enlarge the single-track repeat `1` to improve its visibility.
