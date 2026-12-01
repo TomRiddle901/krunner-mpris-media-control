@@ -1656,11 +1656,17 @@ void MediaController::updatePlayerView()
             album = fileMetadata.second;
     }
 
+    if (artist.isEmpty())
+        artist = QStringLiteral("Artista sconosciuto");
+
+    if (album.isEmpty())
+        album = QStringLiteral("Album sconosciuto");
+
     m_titleLabel->setText(elideMultiline(title, m_titleLabel->font(), detailsMaxWidth, 2));
     m_artistLabel->setText(elideMultiline(artist, m_artistLabel->font(), detailsMaxWidth, 1));
-    m_artistLabel->setVisible(!artist.isEmpty());
+    m_artistLabel->setVisible(true);
     m_albumLabel->setText(elideMultiline(album, m_albumLabel->font(), detailsMaxWidth, 1));
-    m_albumLabel->setVisible(!album.isEmpty());
+    m_albumLabel->setVisible(true);
 
     const QString tech = technicalMetadata(data);
     m_technicalLabel->setText(elideMultiline(tech, m_technicalLabel->font(), detailsMaxWidth - 14, 1));
