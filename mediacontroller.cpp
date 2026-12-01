@@ -203,21 +203,22 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
         painter.scale(s / 20.0, s / 20.0);
 
         QPainterPath path;
-        path.moveTo(15, 8);
-        path.lineTo(15, 6);
-        path.lineTo(17, 8);
-        path.lineTo(15, 10);
+        path.moveTo(15, 7);
+        path.lineTo(15, 5);
+        path.lineTo(17, 7);
+        path.lineTo(15, 9);
 
-        path.moveTo(15, 8);
-        path.lineTo(7, 8);
-        path.cubicTo(4, 8, 4, 12, 7, 12);
-        path.lineTo(15, 12);
+        path.moveTo(15, 7);
+        path.lineTo(7, 7);
+        path.cubicTo(3, 7, 3, 13, 7, 13);
+        path.lineTo(15, 13);
 
-        path.moveTo(5, 10);
-        path.lineTo(5, 12);
-        path.lineTo(7, 10);
+        path.moveTo(5, 11);
+        path.lineTo(5, 13);
+        path.lineTo(7, 11);
 
         painter.drawPath(path);
+
         painter.restore();
         break;
     }
@@ -226,25 +227,26 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
         painter.scale(s / 20.0, s / 20.0);
 
         QPainterPath path;
-        path.moveTo(15, 8);
-        path.lineTo(15, 6);
-        path.lineTo(17, 8);
-        path.lineTo(15, 10);
+        path.moveTo(15, 5);
+        path.lineTo(17, 7);
+        path.lineTo(15, 9);
 
-        path.moveTo(15, 8);
-        path.lineTo(7, 8);
-        path.cubicTo(4, 8, 4, 12, 7, 12);
-        path.lineTo(15, 12);
+        path.moveTo(15, 7);
+        path.lineTo(7, 7);
+        path.cubicTo(3, 7, 3, 13, 7, 13);
+        path.lineTo(15, 13);
 
-        path.moveTo(5, 10);
-        path.lineTo(5, 12);
-        path.lineTo(7, 10);
+        path.moveTo(5, 11);
+        path.lineTo(5, 13);
+        path.lineTo(7, 11);
 
         painter.drawPath(path);
 
-        painter.setFont(QFont(QStringLiteral("Sans Serif"), 7, QFont::Bold));
-        painter.drawText(QRectF(7, 7, 6, 6), Qt::AlignCenter,
+        painter.setFont(QFont(QStringLiteral("Sans Serif"), 9, QFont::Bold));
+        painter.drawText(QRectF(8, 8, 5, 7),
+                         Qt::AlignCenter,
                          QStringLiteral("1"));
+
         painter.restore();
         break;
     }

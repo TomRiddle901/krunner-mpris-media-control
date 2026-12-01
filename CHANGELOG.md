@@ -14,6 +14,11 @@ All notable changes to this project are documented in this file.
 - Disable shuffle or repeat controls when the selected player does not expose
   the corresponding MPRIS property.
 
+### Changed
+
+- Refine the repeat and repeat-one icons to make the selected repeat mode
+  clearer.
+
 ## [2.1.5] - 2026-11-30
 
 ### Added
