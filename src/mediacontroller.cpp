@@ -1336,6 +1336,7 @@ void MediaController::applyThemeStyles()
     const QColor windowBg = m_themeManager->windowBackground();
 
     const QString secondaryColor = secondary.name(QColor::HexRgb);
+    const QString primaryColor = fg.name(QColor::HexRgb);
     const QString surfaceColor = surface.name(QColor::HexRgb);
     const QString borderColor = border.name(QColor::HexRgb);
     const QString windowColor = windowBg.name(QColor::HexRgb);
@@ -1346,8 +1347,11 @@ void MediaController::applyThemeStyles()
     QWidget *windowWrapper = centralWidget();
 
     if (windowWrapper) {
+        windowWrapper->setAttribute(Qt::WA_TranslucentBackground);
+
         windowWrapper->setStyleSheet(QStringLiteral(
-            "background-color: %1;").arg(windowColor));
+            "background-color: %1;"
+            "border: none;").arg(windowColor));
     }
 
     if (cardWidget) {
@@ -1362,32 +1366,28 @@ void MediaController::applyThemeStyles()
     m_titleLabel->setStyleSheet(QStringLiteral(
         "font-size: 18px;"
         "font-weight: 800;"
-        "color: %1;").arg(fg.name(QColor::HexRgb)));
+        "color: %1;").arg(primaryColor));
 
     m_artistLabel->setStyleSheet(QStringLiteral(
         "font-size: 13px;"
         "font-weight: 600;"
-        "color: %1;").arg(secondaryColor));
+        "color: %1;").arg(primaryColor));
 
     m_albumLabel->setStyleSheet(QStringLiteral(
         "font-size: 12px;"
         "font-weight: 400;"
-        "color: %1;").arg(secondaryColor));
+        "color: %1;").arg(primaryColor));
 
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
                                   .arg(fg.green())
                                   .arg(fg.blue());
-    const QString subtleRgba = QStringLiteral("rgba(%1, %2, %3, 220)")
-                                   .arg(secondary.red())
-                                   .arg(secondary.green())
-                                   .arg(secondary.blue());
-
     const QString monoStyle = QStringLiteral(
-        "font-size: 11px; font-family: monospace; color: %1;").arg(subtleRgba);
-    m_timeLabel->setStyleSheet(monoStyle);
-    m_durationLabel->setStyleSheet(monoStyle);
-    m_volumeLabel->setStyleSheet(monoStyle);
+        "font-size: 11px; font-family: monospace; color: %1;");
+    const QString primaryMonoStyle = monoStyle.arg(primaryColor);
+    m_timeLabel->setStyleSheet(primaryMonoStyle);
+    m_durationLabel->setStyleSheet(primaryMonoStyle);
+    m_volumeLabel->setStyleSheet(primaryMonoStyle);
 
     m_technicalLabel->setStyleSheet(QStringLiteral(
         "font-size: 10.5px;"
@@ -1406,7 +1406,7 @@ void MediaController::applyThemeStyles()
                                      .arg(accent.red()).arg(accent.green()).arg(accent.blue());
 
     // --- SLIDER ---
-    const QColor track = secondary;
+    const QColor track = border;
     const QString trackColor = QStringLiteral("rgba(%1, %2, %3, 75)")
                                    .arg(track.red())
                                    .arg(track.green())
