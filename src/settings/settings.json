@@ -1,7 +1,10 @@
 {
     "version": 1,
+    "startup": {
+        "launchAtLogin": false,
+        "startMinimized": false
+    },
     "general": {
-        "startMinimized": false,
         "closeToTray": true,
         "rememberLastPlayer": true
     },

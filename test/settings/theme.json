@@ -1,0 +1,21 @@
+{
+    "mode": "system",
+    "themes": {
+        "light": {
+            "windowBackground": "#f5f5f5",
+            "surfaceBackground": "#ffffff",
+            "primaryText": "#202020",
+            "secondaryText": "#707070",
+            "accent": "#3584e4",
+            "border": "#dcdcdc"
+        },
+        "dark": {
+            "windowBackground": "#202124",
+            "surfaceBackground": "#292a2d",
+            "primaryText": "#f1f3f4",
+            "secondaryText": "#aeb0b5",
+            "accent": "#78aeed",
+            "border": "#414247"
+        }
+    }
+}
