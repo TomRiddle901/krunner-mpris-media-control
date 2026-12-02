@@ -12,9 +12,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(Qt6 REQUIRED COMPONENTS Core DBus Gui Widgets)
 
 add_executable(mpris_media_controller
-    media-main.cpp
-    mediacontroller.cpp
-    mediacontroller.h
+    src/media-main.cpp
+    src/mediacontroller.cpp
+    src/mediacontroller.h
 )
 
 target_link_libraries(mpris_media_controller
