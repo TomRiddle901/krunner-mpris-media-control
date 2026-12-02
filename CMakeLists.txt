@@ -13,8 +13,18 @@ find_package(Qt6 REQUIRED COMPONENTS Core DBus Gui Widgets)
 
 add_executable(mpris_media_controller
     src/media-main.cpp
+
+    # Main controller
     src/mediacontroller.cpp
     src/mediacontroller.h
+
+    # Settings
+    src/settingsdialog.cpp
+    src/settingsdialog.h
+
+    # Theme management
+    src/thememanager.cpp
+    src/thememanager.h
 )
 
 target_link_libraries(mpris_media_controller

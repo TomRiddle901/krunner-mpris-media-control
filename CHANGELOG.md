@@ -6,6 +6,10 @@ All notable changes to this project are documented in this file.
 
 ## [2.3.0] - 2026-12-02
 
+### Added
+
+- Add placeholder settings-dialog and theme-manager files to the CMake target.
+
 ## [2.2.6] - 2026-12-01
 
 ### Added
