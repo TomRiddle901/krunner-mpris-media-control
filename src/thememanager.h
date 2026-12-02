@@ -5,6 +5,8 @@
 #include <QString>
 #include <QJsonObject>
 
+class QEvent;
+
 class ThemeManager : public QObject
 {
     Q_OBJECT
@@ -33,6 +35,9 @@ public:
 
 signals:
     void themeChanged();
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     struct ThemeColors {

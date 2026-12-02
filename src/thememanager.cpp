@@ -1,7 +1,7 @@
 #include "thememanager.h"
 
 #include <QApplication>
-#include <QGuiApplication>
+#include <QEvent>
 #include <QPalette>
 
 #include <QDebug>
@@ -14,15 +14,18 @@
 ThemeManager::ThemeManager(QObject *parent)
     : QObject(parent)
 {
-    connect(
-        qApp,
-        &QGuiApplication::paletteChanged,
-        this,
-        [this](const QPalette &) {
-            if (m_mode == ThemeMode::System)
-                emit themeChanged();
-        }
-    );
+    qApp->installEventFilter(this);
+}
+
+bool ThemeManager::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == qApp &&
+        event->type() == QEvent::ApplicationPaletteChange &&
+        m_mode == ThemeMode::System) {
+        emit themeChanged();
+    }
+
+    return QObject::eventFilter(watched, event);
 }
 
 bool ThemeManager::loadTheme(const QString &filePath)

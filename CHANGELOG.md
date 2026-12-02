@@ -11,7 +11,8 @@ All notable changes to this project are documented in this file.
 - Define the `ThemeManager` interface for theme modes and palette access.
 - Load and validate theme palettes from JSON and expose colors for selected
   modes.
-- Use Qt's current palette in System mode and update when that palette changes.
+- Use Qt's `ApplicationPaletteChange` event to refresh System mode without
+  relying on the deprecated palette-change signal.
 
 ## [2.3.0] - 2026-12-02
 
