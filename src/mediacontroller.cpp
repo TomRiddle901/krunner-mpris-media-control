@@ -1097,45 +1097,6 @@ MediaController::MediaController(QWidget *parent)
     m_volumeLabel->setStyleSheet(QStringLiteral(
         "font-size: 11px; font-family: monospace; color: palette(mid);"));
 
-    const QString sliderStyle = QStringLiteral(
-        "QSlider::groove:horizontal {"
-        "    border: none;"
-        "    height: 5px;"
-        "    background: rgba(128, 128, 128, 0.26);"
-        "    border-radius: 2px;"
-        "}"
-        "QSlider::sub-page:horizontal {"
-        "    background: palette(highlight);"
-        "    border-radius: 2px;"
-        "}"
-        "QSlider::sub-page:horizontal:disabled {"
-        "    background: rgba(128, 128, 128, 0.3);"
-        "}"
-        "QSlider::handle:horizontal {"
-        "    background: palette(text);"
-        "    width: 12px;"
-        "    height: 12px;"
-        "    margin: -4px 0;"
-        "    border-radius: 6px;"
-        "}"
-        "QSlider::handle:horizontal:hover {"
-        "    background: palette(highlight);"
-        "    width: 14px;"
-        "    height: 14px;"
-        "    margin: -5px 0;"
-        "    border-radius: 7px;"
-        "}"
-        "QSlider::handle:horizontal:disabled {"
-        "    background: transparent;"
-        "}");
-
-    const QString progressSliderStyle = sliderStyle + QStringLiteral(
-        "QSlider {"
-        "    background: transparent;"
-        "}");
-    m_positionSlider->setStyleSheet(progressSliderStyle);
-    m_volumeSlider->setStyleSheet(sliderStyle);
-
     auto *volumeLayout = new QHBoxLayout;
     volumeLayout->setSpacing(6);
     volumeLayout->addWidget(m_volumeDownButton);
@@ -1443,6 +1404,56 @@ void MediaController::applyThemeStyles()
                                     .arg(accent.red()).arg(accent.green()).arg(accent.blue());
     const QString accentBorder = QStringLiteral("rgba(%1, %2, %3, 0.45)")
                                      .arg(accent.red()).arg(accent.green()).arg(accent.blue());
+
+    // --- SLIDER ---
+    const QColor track = secondary;
+    const QString trackColor = QStringLiteral("rgba(%1, %2, %3, 75)")
+                                   .arg(track.red())
+                                   .arg(track.green())
+                                   .arg(track.blue());
+
+    const QString accentColor = accent.name(QColor::HexRgb);
+    const QString handleColor = fg.name(QColor::HexRgb);
+
+    const QString sliderStyle = QStringLiteral(
+        "QSlider {"
+        "    background: transparent;"
+        "    border: none;"
+        "}"
+        "QSlider::groove:horizontal {"
+        "    background: %1;"
+        "    border: none;"
+        "    height: 4px;"
+        "    border-radius: 2px;"
+        "}"
+        "QSlider::add-page:horizontal {"
+        "    background: transparent;"
+        "}"
+        "QSlider::sub-page:horizontal {"
+        "    background: %2;"
+        "    border-radius: 2px;"
+        "}"
+        "QSlider::handle:horizontal {"
+        "    background: %3;"
+        "    border: none;"
+        "    width: 12px;"
+        "    height: 12px;"
+        "    margin: -4px 0;"
+        "    border-radius: 6px;"
+        "}"
+        "QSlider::handle:horizontal:hover {"
+        "    background: %2;"
+        "    width: 14px;"
+        "    height: 14px;"
+        "    margin: -5px 0;"
+        "    border-radius: 7px;"
+        "}"
+        "QSlider::handle:horizontal:disabled {"
+        "    background: transparent;"
+        "}").arg(trackColor, accentColor, handleColor);
+
+    m_positionSlider->setStyleSheet(sliderStyle);
+    m_volumeSlider->setStyleSheet(sliderStyle);
 
     m_playPauseButton->setStyleSheet(QStringLiteral(
         "QPushButton {"
