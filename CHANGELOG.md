@@ -26,7 +26,8 @@ All notable changes to this project are documented in this file.
 - Apply the secondary theme color to artist, album, time, volume and technical
   metadata text.
 - Apply the window theme color to the controller's central wrapper.
-- Style both sliders using the active theme's track, accent and handle colors.
+- Style both sliders with transparent backgrounds and explicit themed track,
+  progress and handle colors.
 
 ## [2.3.0] - 2026-12-02
 

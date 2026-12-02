@@ -1417,24 +1417,28 @@ void MediaController::applyThemeStyles()
 
     const QString sliderStyle = QStringLiteral(
         "QSlider {"
-        "    background: transparent;"
+        "    background-color: transparent;"
         "    border: none;"
+        "    padding: 0px;"
         "}"
         "QSlider::groove:horizontal {"
-        "    background: %1;"
+        "    background-color: %1;"
         "    border: none;"
         "    height: 4px;"
         "    border-radius: 2px;"
         "}"
         "QSlider::add-page:horizontal {"
-        "    background: transparent;"
+        "    background-color: %1;"
+        "    border: none;"
+        "    border-radius: 2px;"
         "}"
         "QSlider::sub-page:horizontal {"
-        "    background: %2;"
+        "    background-color: %2;"
+        "    border: none;"
         "    border-radius: 2px;"
         "}"
         "QSlider::handle:horizontal {"
-        "    background: %3;"
+        "    background-color: %3;"
         "    border: none;"
         "    width: 12px;"
         "    height: 12px;"
@@ -1442,15 +1446,18 @@ void MediaController::applyThemeStyles()
         "    border-radius: 6px;"
         "}"
         "QSlider::handle:horizontal:hover {"
-        "    background: %2;"
+        "    background-color: %2;"
         "    width: 14px;"
         "    height: 14px;"
         "    margin: -5px 0;"
         "    border-radius: 7px;"
         "}"
         "QSlider::handle:horizontal:disabled {"
-        "    background: transparent;"
+        "    background-color: transparent;"
         "}").arg(trackColor, accentColor, handleColor);
+
+    m_positionSlider->setAttribute(Qt::WA_TranslucentBackground);
+    m_volumeSlider->setAttribute(Qt::WA_TranslucentBackground);
 
     m_positionSlider->setStyleSheet(sliderStyle);
     m_volumeSlider->setStyleSheet(sliderStyle);

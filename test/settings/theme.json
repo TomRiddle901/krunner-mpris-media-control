@@ -10,7 +10,7 @@
             "border": "#dcdcdc"
         },
         "dark": {
-            "windowBackground": "#0000ff",
+            "windowBackground": "#292a2d",
             "surfaceBackground": "#292a2d",
             "primaryText": "#f1f3f4",
             "secondaryText": "#00ff00",
