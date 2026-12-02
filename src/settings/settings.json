@@ -1,0 +1,24 @@
+{
+    "version": 1,
+    "general": {
+        "startMinimized": false,
+        "closeToTray": true,
+        "rememberLastPlayer": true
+    },
+    "shortcuts": {
+        "quit": "Ctrl+Q",
+        "refresh": "Ctrl+R",
+        "mute": "M",
+        "playPause": "Space",
+        "stop": "Ctrl+S",
+        "previous": "Ctrl+Left",
+        "next": "Ctrl+Right",
+        "seekBackward": "Shift+Left",
+        "seekForward": "Shift+Right",
+        "seekBackwardLong": "Ctrl+Shift+Left",
+        "seekForwardLong": "Ctrl+Shift+Right",
+        "volumeUp": "Ctrl+Up",
+        "volumeDown": "Ctrl+Down",
+        "hide": "Esc"
+    }
+}

@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Add placeholder settings-dialog and theme-manager files to the CMake target.
+- Add JSON defaults for theme palettes and general preferences, including the
+  controller's existing shortcuts.
 
 ## [2.2.6] - 2026-12-01
 
