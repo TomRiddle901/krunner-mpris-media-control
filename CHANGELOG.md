@@ -23,6 +23,8 @@ All notable changes to this project are documented in this file.
 - Read the controller's accent color from `ThemeManager`.
 - Use `ThemeManager` colors for the controller's dynamic icons.
 - Style the controller card with the selected theme's surface and border colors.
+- Apply the secondary theme color to artist, album, time, volume and technical
+  metadata text.
 
 ## [2.3.0] - 2026-12-02
 

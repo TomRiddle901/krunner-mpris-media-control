@@ -1369,9 +1369,11 @@ MediaController::MediaController(QWidget *parent)
 void MediaController::applyThemeStyles()
 {
     const QColor fg = m_themeManager->primaryText();
+    const QColor secondary = m_themeManager->secondaryText();
     const QColor surface = m_themeManager->surfaceBackground();
     const QColor border = m_themeManager->border();
 
+    const QString secondaryColor = secondary.name(QColor::HexRgb);
     const QString surfaceColor = surface.name(QColor::HexRgb);
     const QString borderColor = border.name(QColor::HexRgb);
 
@@ -1387,14 +1389,29 @@ void MediaController::applyThemeStyles()
             "}").arg(surfaceColor, borderColor));
     }
 
+    m_titleLabel->setStyleSheet(QStringLiteral(
+        "font-size: 18px;"
+        "font-weight: 800;"
+        "color: %1;").arg(fg.name(QColor::HexRgb)));
+
+    m_artistLabel->setStyleSheet(QStringLiteral(
+        "font-size: 13px;"
+        "font-weight: 600;"
+        "color: %1;").arg(secondaryColor));
+
+    m_albumLabel->setStyleSheet(QStringLiteral(
+        "font-size: 12px;"
+        "font-weight: 400;"
+        "color: %1;").arg(secondaryColor));
+
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
                                   .arg(fg.green())
                                   .arg(fg.blue());
-    const QString subtleRgba = QStringLiteral("rgba(%1, %2, %3, 165)")
-                                   .arg(fg.red())
-                                   .arg(fg.green())
-                                   .arg(fg.blue());
+    const QString subtleRgba = QStringLiteral("rgba(%1, %2, %3, 220)")
+                                   .arg(secondary.red())
+                                   .arg(secondary.green())
+                                   .arg(secondary.blue());
 
     const QString monoStyle = QStringLiteral(
         "font-size: 11px; font-family: monospace; color: %1;").arg(subtleRgba);
@@ -1408,7 +1425,7 @@ void MediaController::applyThemeStyles()
         "color: %1;"
         "background: rgba(128, 128, 128, 0.12);"
         "border-radius: 6px;"
-        "padding: 2px 7px;").arg(mutedRgba));
+        "padding: 2px 7px;").arg(secondaryColor));
 
     const QColor accent = m_themeManager->accent();
     const QString accentSubtle = QStringLiteral("rgba(%1, %2, %3, 0.15)")
