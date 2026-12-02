@@ -1,0 +1,58 @@
+#pragma once
+
+#include <QObject>
+#include <QColor>
+#include <QString>
+#include <QJsonObject>
+
+class ThemeManager : public QObject
+{
+    Q_OBJECT
+
+public:
+    enum class ThemeMode {
+        System,
+        Light,
+        Dark
+    };
+    Q_ENUM(ThemeMode)
+
+    explicit ThemeManager(QObject *parent = nullptr);
+
+    bool loadTheme(const QString &filePath);
+
+    ThemeMode mode() const;
+    bool setMode(ThemeMode mode);
+
+    QColor windowBackground() const;
+    QColor surfaceBackground() const;
+    QColor primaryText() const;
+    QColor secondaryText() const;
+    QColor accent() const;
+    QColor border() const;
+
+signals:
+    void themeChanged();
+
+private:
+    struct ThemeColors {
+        QColor windowBackground;
+        QColor surfaceBackground;
+        QColor primaryText;
+        QColor secondaryText;
+        QColor accent;
+        QColor border;
+    };
+
+    ThemeMode m_mode = ThemeMode::System;
+
+    ThemeColors m_lightTheme;
+    ThemeColors m_darkTheme;
+
+    bool loadColors(
+        const QJsonObject &object,
+        ThemeColors &colors
+    ) const;
+
+    const ThemeColors &activeTheme() const;
+};

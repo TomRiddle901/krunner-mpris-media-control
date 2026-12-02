@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.3.1] - 2026-12-02
+
+### Added
+
+- Define the `ThemeManager` interface for theme modes and palette access.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added
