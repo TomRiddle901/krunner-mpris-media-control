@@ -9,6 +9,8 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Define the `ThemeManager` interface for theme modes and palette access.
+- Load and validate theme palettes from JSON; System mode temporarily uses the
+  light palette until system theme detection is implemented.
 
 ## [2.3.0] - 2026-12-02
 
