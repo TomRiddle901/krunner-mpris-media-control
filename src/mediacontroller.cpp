@@ -852,12 +852,7 @@ MediaController::MediaController(QWidget *parent)
 
     auto *cardWidget = new QWidget(windowWrapper);
     cardWidget->setObjectName(QStringLiteral("CardWidget"));
-    cardWidget->setStyleSheet(QStringLiteral(
-        "#CardWidget {"
-        "    background-color: palette(window);"
-        "    border-radius: 18px;"
-        "    border: 1px solid rgba(128, 128, 128, 0.24);"
-        "}"));
+    cardWidget->setStyleSheet(QString());
 
     auto *cardShadow = new QGraphicsDropShadowEffect(cardWidget);
     cardShadow->setBlurRadius(24);
@@ -1374,6 +1369,24 @@ MediaController::MediaController(QWidget *parent)
 void MediaController::applyThemeStyles()
 {
     const QColor fg = m_themeManager->primaryText();
+    const QColor surface = m_themeManager->surfaceBackground();
+    const QColor border = m_themeManager->border();
+
+    const QString surfaceColor = surface.name(QColor::HexRgb);
+    const QString borderColor = border.name(QColor::HexRgb);
+
+    QWidget *cardWidget = findChild<QWidget *>(
+        QStringLiteral("CardWidget"));
+
+    if (cardWidget) {
+        cardWidget->setStyleSheet(QStringLiteral(
+            "#CardWidget {"
+            "    background-color: %1;"
+            "    border-radius: 18px;"
+            "    border: 1px solid %2;"
+            "}").arg(surfaceColor, borderColor));
+    }
+
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
                                   .arg(fg.green())
