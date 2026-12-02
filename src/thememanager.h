@@ -55,4 +55,5 @@ private:
     ) const;
 
     const ThemeColors &activeTheme() const;
+    ThemeColors systemTheme() const;
 };

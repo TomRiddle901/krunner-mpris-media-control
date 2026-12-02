@@ -1,5 +1,9 @@
 #include "thememanager.h"
 
+#include <QApplication>
+#include <QGuiApplication>
+#include <QPalette>
+
 #include <QDebug>
 #include <QFile>
 #include <QJsonDocument>
@@ -10,6 +14,15 @@
 ThemeManager::ThemeManager(QObject *parent)
     : QObject(parent)
 {
+    connect(
+        qApp,
+        &QGuiApplication::paletteChanged,
+        this,
+        [this](const QPalette &) {
+            if (m_mode == ThemeMode::System)
+                emit themeChanged();
+        }
+    );
 }
 
 bool ThemeManager::loadTheme(const QString &filePath)
@@ -163,32 +176,71 @@ const ThemeManager::ThemeColors &ThemeManager::activeTheme() const
     return m_lightTheme;
 }
 
+ThemeManager::ThemeColors ThemeManager::systemTheme() const
+{
+    const QPalette palette = QApplication::palette();
+
+    ThemeColors colors;
+
+    colors.windowBackground =
+        palette.color(QPalette::Window);
+
+    colors.surfaceBackground =
+        palette.color(QPalette::Button);
+
+    colors.primaryText =
+        palette.color(QPalette::WindowText);
+
+    colors.secondaryText =
+        palette.color(QPalette::Mid);
+
+    colors.accent =
+        palette.color(QPalette::Highlight);
+
+    colors.border =
+        palette.color(QPalette::Mid);
+
+    return colors;
+}
+
 QColor ThemeManager::windowBackground() const
 {
-    return activeTheme().windowBackground;
+    return m_mode == ThemeMode::System
+        ? systemTheme().windowBackground
+        : activeTheme().windowBackground;
 }
 
 QColor ThemeManager::surfaceBackground() const
 {
-    return activeTheme().surfaceBackground;
+    return m_mode == ThemeMode::System
+        ? systemTheme().surfaceBackground
+        : activeTheme().surfaceBackground;
 }
 
 QColor ThemeManager::primaryText() const
 {
-    return activeTheme().primaryText;
+    return m_mode == ThemeMode::System
+        ? systemTheme().primaryText
+        : activeTheme().primaryText;
 }
 
 QColor ThemeManager::secondaryText() const
 {
-    return activeTheme().secondaryText;
+    return m_mode == ThemeMode::System
+        ? systemTheme().secondaryText
+        : activeTheme().secondaryText;
 }
 
 QColor ThemeManager::accent() const
 {
-    return activeTheme().accent;
+    return m_mode == ThemeMode::System
+        ? systemTheme().accent
+        : activeTheme().accent;
 }
 
 QColor ThemeManager::border() const
 {
-    return activeTheme().border;
+    return m_mode == ThemeMode::System
+        ? systemTheme().border
+        : activeTheme().border;
 }
