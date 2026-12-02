@@ -14,6 +14,7 @@ class QMouseEvent;
 class QPushButton;
 class QSlider;
 class QSystemTrayIcon;
+class ThemeManager;
 
 class MediaController : public QMainWindow
 {
@@ -95,6 +96,7 @@ private:
     QPushButton *m_moreButton = nullptr;
 
     QSystemTrayIcon *m_trayIcon = nullptr;
+    ThemeManager *m_themeManager = nullptr;
     QTimer *m_refreshTimer = nullptr;
     QTimer *m_fastSeekTimer = nullptr;
 

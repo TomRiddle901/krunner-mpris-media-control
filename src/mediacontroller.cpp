@@ -1,10 +1,12 @@
 #include "mediacontroller.h"
+#include "thememanager.h"
 
 #include <QAbstractItemView>
 #include <QAction>
 #include <QApplication>
 #include <QColor>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -14,6 +16,7 @@
 #include <QDBusReply>
 #include <QDBusVariant>
 #include <QDebug>
+#include <QDir>
 #include <QEvent>
 #include <QFile>
 #include <QFileInfo>
@@ -1346,6 +1349,21 @@ MediaController::MediaController(QWidget *parent)
                     showController();
             });
     m_trayIcon->show();
+
+    // Gestione del tema
+    m_themeManager = new ThemeManager(this);
+
+    const QString themePath = QDir::cleanPath(
+        QDir(QCoreApplication::applicationDirPath())
+            .filePath("../test/settings/theme.json"));
+
+    m_themeManager->loadTheme(themePath);
+
+    connect(m_themeManager, &ThemeManager::themeChanged,
+            this, [this]() {
+                applyThemeStyles();
+                applyDynamicIcons();
+            });
 
     applyThemeStyles();
     applyDynamicIcons();

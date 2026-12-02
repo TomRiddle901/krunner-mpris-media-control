@@ -14,6 +14,12 @@ All notable changes to this project are documented in this file.
 - Use Qt's `ApplicationPaletteChange` event to refresh System mode without
   relying on the deprecated palette-change signal.
 
+### Changed
+
+- Add a `ThemeManager` pointer to `MediaController` to prepare theme wiring.
+- Load the theme JSON during controller initialization and refresh styles and
+  icons when the selected theme changes.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added
