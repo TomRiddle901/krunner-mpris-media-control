@@ -25,6 +25,7 @@ All notable changes to this project are documented in this file.
 - Style the controller card with the selected theme's surface and border colors.
 - Apply the secondary theme color to artist, album, time, volume and technical
   metadata text.
+- Apply the window theme color to the controller's central wrapper.
 
 ## [2.3.0] - 2026-12-02
 

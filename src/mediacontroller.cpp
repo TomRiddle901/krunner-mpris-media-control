@@ -1372,13 +1372,22 @@ void MediaController::applyThemeStyles()
     const QColor secondary = m_themeManager->secondaryText();
     const QColor surface = m_themeManager->surfaceBackground();
     const QColor border = m_themeManager->border();
+    const QColor windowBg = m_themeManager->windowBackground();
 
     const QString secondaryColor = secondary.name(QColor::HexRgb);
     const QString surfaceColor = surface.name(QColor::HexRgb);
     const QString borderColor = border.name(QColor::HexRgb);
+    const QString windowColor = windowBg.name(QColor::HexRgb);
 
     QWidget *cardWidget = findChild<QWidget *>(
         QStringLiteral("CardWidget"));
+
+    QWidget *windowWrapper = centralWidget();
+
+    if (windowWrapper) {
+        windowWrapper->setStyleSheet(QStringLiteral(
+            "background-color: %1;").arg(windowColor));
+    }
 
     if (cardWidget) {
         cardWidget->setStyleSheet(QStringLiteral(
