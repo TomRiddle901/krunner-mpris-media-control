@@ -19,6 +19,9 @@ All notable changes to this project are documented in this file.
 - Add a `ThemeManager` pointer to `MediaController` to prepare theme wiring.
 - Load the theme JSON during controller initialization and refresh styles and
   icons when the selected theme changes.
+- Read the controller's primary text color from `ThemeManager`.
+- Read the controller's accent color from `ThemeManager`.
+- Use `ThemeManager` colors for the controller's dynamic icons.
 
 ## [2.3.0] - 2026-12-02
 

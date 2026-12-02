@@ -1373,7 +1373,7 @@ MediaController::MediaController(QWidget *parent)
 
 void MediaController::applyThemeStyles()
 {
-    const QColor fg = palette().color(QPalette::WindowText);
+    const QColor fg = m_themeManager->primaryText();
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
                                   .arg(fg.green())
@@ -1397,7 +1397,7 @@ void MediaController::applyThemeStyles()
         "border-radius: 6px;"
         "padding: 2px 7px;").arg(mutedRgba));
 
-    const QColor accent = palette().color(QPalette::Highlight);
+    const QColor accent = m_themeManager->accent();
     const QString accentSubtle = QStringLiteral("rgba(%1, %2, %3, 0.15)")
                                      .arg(accent.red()).arg(accent.green()).arg(accent.blue());
     const QString accentHover = QStringLiteral("rgba(%1, %2, %3, 0.25)")
@@ -1486,9 +1486,9 @@ void MediaController::applyThemeStyles()
 void MediaController::applyDynamicIcons()
 {
     const qreal dpr = devicePixelRatioF();
-    const QColor fg = palette().color(QPalette::WindowText);
+    const QColor fg = m_themeManager->primaryText();
     const QColor mutedIconCol(fg.red(), fg.green(), fg.blue(), 200);
-    const QColor accentCol = palette().color(QPalette::Highlight);
+    const QColor accentCol = m_themeManager->accent();
 
     m_rewindButton->setIcon(drawMediaGlyph(MediaGlyph::Rewind, fg, 18, dpr));
     m_previousButton->setIcon(drawMediaGlyph(MediaGlyph::Previous, fg, 20, dpr));
