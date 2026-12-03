@@ -1014,28 +1014,6 @@ MediaController::MediaController(QWidget *parent)
     m_repeatButton->setToolTip(QStringLiteral("Ripetizione"));
     m_shuffleButton->setToolTip(QStringLiteral("Riproduzione casuale"));
 
-    const QString secondaryTransportStyle = QStringLiteral(
-        "QPushButton {"
-        "    background: transparent;"
-        "    border: none;"
-        "    border-radius: 18px;"
-        "    min-width: 36px; max-width: 36px;"
-        "    min-height: 36px; max-height: 36px;"
-        "}"
-        "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.16);"
-        "}"
-        "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.28);"
-        "}");
-
-    m_rewindButton->setStyleSheet(secondaryTransportStyle);
-    m_previousButton->setStyleSheet(secondaryTransportStyle);
-    m_nextButton->setStyleSheet(secondaryTransportStyle);
-    m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
-    m_repeatButton->setStyleSheet(secondaryTransportStyle);
-    m_shuffleButton->setStyleSheet(secondaryTransportStyle);
-
     auto *buttonsLayout = new QHBoxLayout;
     buttonsLayout->setSpacing(10);
     buttonsLayout->addStretch(1);
@@ -1068,22 +1046,6 @@ MediaController::MediaController(QWidget *parent)
 
     m_volumeDownButton->setToolTip(QStringLiteral("Abbassa volume del 5% (Ctrl+Giù)"));
     m_volumeUpButton->setToolTip(QStringLiteral("Aumenta volume del 5% (Ctrl+Su)"));
-
-    const QString volumeAdjustStyle = QStringLiteral(
-        "QPushButton {"
-        "    background: transparent;"
-        "    border: none;"
-        "    border-radius: 14px;"
-        "}"
-        "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.16);"
-        "}"
-        "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.28);"
-        "}");
-
-    m_volumeDownButton->setStyleSheet(volumeAdjustStyle);
-    m_volumeUpButton->setStyleSheet(volumeAdjustStyle);
 
     m_volumeSlider = new QSlider(Qt::Horizontal, cardWidget);
     m_volumeSlider->setRange(0, 100);
@@ -1157,15 +1119,16 @@ MediaController::MediaController(QWidget *parent)
         "QPushButton:pressed {"
         "    background: rgba(128, 128, 128, 0.24);"
         "}"));
-    auto *moreMenu = new QMenu(m_moreButton);
-    m_refreshAction = moreMenu->addAction(QStringLiteral("Controlla player e info"));
+    m_moreMenu = new QMenu(m_moreButton);
+    m_refreshAction = m_moreMenu->addAction(
+        QStringLiteral("Controlla player e info"));
     m_refreshAction->setToolTip(QStringLiteral(
         "Rileva i player disponibili e aggiorna i metadati in riproduzione (Ctrl+R)"));
-    connect(m_moreButton, &QPushButton::clicked, this, [this, moreMenu]() {
+    connect(m_moreButton, &QPushButton::clicked, this, [this]() {
         QPoint menuPosition = m_moreButton->mapToGlobal(
             QPoint(m_moreButton->width(), m_moreButton->height()));
-        menuPosition.rx() -= moreMenu->sizeHint().width();
-        moreMenu->popup(menuPosition);
+        menuPosition.rx() -= m_moreMenu->sizeHint().width();
+        m_moreMenu->popup(menuPosition);
     });
 
     headerLayout->addWidget(m_moreButton, 0, Qt::AlignVCenter);
@@ -1476,6 +1439,68 @@ void MediaController::applyThemeStyles()
                                       .arg(border.green())
                                       .arg(border.blue());
 
+    const QString buttonHover = QStringLiteral("rgba(%1, %2, %3, 0.16)")
+                                    .arg(border.red())
+                                    .arg(border.green())
+                                    .arg(border.blue());
+
+    const QString buttonPressed = QStringLiteral("rgba(%1, %2, %3, 0.28)")
+                                      .arg(border.red())
+                                      .arg(border.green())
+                                      .arg(border.blue());
+
+    const QString navigationButtonStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 18px;"
+        "    min-width: 36px; max-width: 36px;"
+        "    min-height: 36px; max-height: 36px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: %1;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: %2;"
+        "}").arg(buttonHover, buttonPressed);
+
+    const QString secondaryTransportStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 18px;"
+        "    min-width: 36px; max-width: 36px;"
+        "    min-height: 36px; max-height: 36px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: %1;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: %2;"
+        "}").arg(buttonHover, buttonPressed);
+
+    const QString volumeAdjustStyle = QStringLiteral(
+        "QPushButton {"
+        "    background: transparent;"
+        "    border: none;"
+        "    border-radius: 14px;"
+        "}"
+        "QPushButton:hover {"
+        "    background: %1;"
+        "}"
+        "QPushButton:pressed {"
+        "    background: %2;"
+        "}").arg(buttonHover, buttonPressed);
+
+    m_previousButton->setStyleSheet(navigationButtonStyle);
+    m_nextButton->setStyleSheet(navigationButtonStyle);
+    m_rewindButton->setStyleSheet(secondaryTransportStyle);
+    m_fastForwardButton->setStyleSheet(secondaryTransportStyle);
+    m_repeatButton->setStyleSheet(secondaryTransportStyle);
+    m_shuffleButton->setStyleSheet(secondaryTransportStyle);
+    m_volumeDownButton->setStyleSheet(volumeAdjustStyle);
+    m_volumeUpButton->setStyleSheet(volumeAdjustStyle);
+
     m_playPauseButton->setStyleSheet(QStringLiteral(
         "QPushButton {"
         "    background: %1;"
@@ -1506,48 +1531,75 @@ void MediaController::applyThemeStyles()
         "    color: %1;"
         "}"
         "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.16);"
+        "    background: %2;"
         "}"
         "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.26);"
-        "}").arg(mutedRgba);
+        "    background: %3;"
+        "}").arg(mutedRgba, buttonHover, buttonPressed);
     m_hideButton->setStyleSheet(headerActionStyle);
     m_moreButton->setStyleSheet(headerActionStyle);
 
+    const QString menuStyle = QStringLiteral(
+        "QMenu {"
+        "    background: %1;"
+        "    color: %2;"
+        "    border: 1px solid %3;"
+        "}"
+        "QMenu::item {"
+        "    background: transparent;"
+        "    color: %2;"
+        "}"
+        "QMenu::item:selected {"
+        "    background: %4;"
+        "}"
+        "QMenu::item:disabled {"
+        "    color: %5;"
+        "}")
+        .arg(surfaceColor, primaryColor, borderColor,
+             buttonHover, secondaryColor);
+
+    m_moreMenu->setStyleSheet(menuStyle);
+
     const QString muteButtonStyle = QStringLiteral(
         "QPushButton {"
-        "    background: rgba(128, 128, 128, 0.08);"
-        "    border: 1px solid rgba(128, 128, 128, 0.12);"
+        "    background: %1;"
+        "    border: 1px solid %2;"
         "    border-radius: 8px;"
         "    padding: 4px 10px;"
         "    font-size: 11.5px;"
         "    font-weight: 600;"
-        "    color: %1;"
+        "    color: %3;"
         "}"
         "QPushButton:hover {"
-        "    background: rgba(128, 128, 128, 0.18);"
-        "    color: palette(window-text);"
+        "    background: %4;"
+        "    color: %5;"
         "}"
         "QPushButton:pressed {"
-        "    background: rgba(128, 128, 128, 0.28);"
+        "    background: %6;"
         "}"
         "QPushButton:disabled {"
-        "    color: rgba(%2, %3, %4, 95);"
-        "    background: rgba(128, 128, 128, 0.04);"
+        "    color: rgba(%7, %8, %9, 95);"
+        "    background: %10;"
         "}")
+        .arg(neutralSubtle)
+        .arg(neutralBorder)
         .arg(mutedRgba)
+        .arg(buttonHover)
+        .arg(fg.name())
+        .arg(buttonPressed)
         .arg(fg.red())
         .arg(fg.green())
-        .arg(fg.blue());
+        .arg(fg.blue())
+        .arg(neutralSubtle);
     m_muteButton->setStyleSheet(muteButtonStyle);
 
     m_quitButton->setStyleSheet(QStringLiteral(
         "QPushButton {"
-        "    background: rgba(128, 128, 128, 0.08);"
-        "    border: none;"
+        "    background: %1;"
+        "    border: 1px solid %2;"
         "    border-radius: 8px;"
         "    padding: 5px;"
-        "    color: %1;"
+        "    color: %3;"
         "}"
         "QPushButton:hover {"
         "    background: rgba(220, 53, 69, 0.16);"
@@ -1555,7 +1607,7 @@ void MediaController::applyThemeStyles()
         "}"
         "QPushButton:pressed {"
         "    background: rgba(220, 53, 69, 0.26);"
-        "}").arg(mutedRgba));
+        "}").arg(neutralSubtle, neutralBorder, mutedRgba));
 }
 
 void MediaController::applyDynamicIcons()

@@ -4,6 +4,9 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.3.3] - 2026-12-03
+// nota per copilot. ora siamo a questa versione 
+
 ## [2.3.1] - 2026-12-02
 
 ### Added
@@ -32,6 +35,18 @@ All notable changes to this project are documented in this file.
 - Style both sliders with transparent backgrounds and explicit themed track,
   progress and handle colors.
 - Derive the Play/Pause button's neutral background and border from the theme.
+- Use theme-derived hover and pressed colors for transport, Repeat and Shuffle
+  buttons.
+- Use theme-derived hover and pressed colors for the volume adjustment buttons.
+- Theme the Mute button's neutral, hover and pressed states while preserving
+  its disabled-state treatment and mute icon.
+- Use theme-derived hover and pressed colors for the Hide and More header
+  actions.
+- Derive the Quit button's normal background, border and text color from the
+  active theme.
+- Store the More actions menu as a controller member for theme styling while
+  preserving the refresh action's progress feedback.
+- Apply theme colors to the More actions menu and its selected items.
 
 ## [2.3.0] - 2026-12-02
 

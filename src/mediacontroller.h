@@ -11,6 +11,7 @@ class QAction;
 class QEvent;
 class QLabel;
 class QMouseEvent;
+class QMenu;
 class QPushButton;
 class QSlider;
 class QSystemTrayIcon;
@@ -94,6 +95,7 @@ private:
     QPushButton *m_quitButton = nullptr;
     QAction *m_refreshAction = nullptr;
     QPushButton *m_moreButton = nullptr;
+    QMenu *m_moreMenu = nullptr;
 
     QSystemTrayIcon *m_trayIcon = nullptr;
     ThemeManager *m_themeManager = nullptr;
