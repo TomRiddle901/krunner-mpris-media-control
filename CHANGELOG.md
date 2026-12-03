@@ -5,7 +5,11 @@ All notable changes to this project are documented in this file.
 ---
 
 ## [2.3.3] - 2026-12-03
-// nota per copilot. ora siamo a questa versione 
+
+### Changed
+
+- Style the player selector with theme-derived colors while preserving its
+  existing geometry.
 
 ## [2.3.1] - 2026-12-02
 

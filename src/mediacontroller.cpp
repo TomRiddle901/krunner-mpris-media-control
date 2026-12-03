@@ -1734,39 +1734,78 @@ void MediaController::updatePlaybackModes()
 
 void MediaController::updateSelectorStyle(bool multiplePlayers)
 {
+    const QColor fg = m_themeManager->primaryText();
+    const QColor secondary = m_themeManager->secondaryText();
+    const QColor surface = m_themeManager->surfaceBackground();
+    const QColor border = m_themeManager->border();
+    const QColor accent = m_themeManager->accent();
+
+    const QString primaryColor = fg.name(QColor::HexRgb);
+    const QString secondaryColor = secondary.name(QColor::HexRgb);
+    const QString surfaceColor = surface.name(QColor::HexRgb);
+    const QString borderColor = border.name(QColor::HexRgb);
+    const QString accentColor = accent.name(QColor::HexRgb);
+
+    const QString selectorBackground =
+        QStringLiteral("rgba(%1, %2, %3, 0.08)")
+            .arg(border.red())
+            .arg(border.green())
+            .arg(border.blue());
+
+    const QString selectorHover =
+        QStringLiteral("rgba(%1, %2, %3, 0.16)")
+            .arg(border.red())
+            .arg(border.green())
+            .arg(border.blue());
+
+    const QString selectorDisabled =
+        QStringLiteral("rgba(%1, %2, %3, 0.05)")
+            .arg(border.red())
+            .arg(border.green())
+            .arg(border.blue());
+
     m_playerSelector->setStyleSheet(QStringLiteral(
         "QComboBox {"
-        "    background: rgba(128, 128, 128, 0.14);"
-        "    border: 1px solid rgba(128, 128, 128, 0.16);"
+        "    background: %1;"
+        "    border: 1px solid %2;"
         "    border-radius: 13px;"
-        "    padding: 3px %1px 3px 12px;"
+        "    padding: 3px %3px 3px 12px;"
         "    font-size: 12px;"
         "    font-weight: 700;"
-        "    color: palette(text);"
+        "    color: %4;"
         "}"
         "QComboBox:hover {"
-        "    background: rgba(128, 128, 128, 0.22);"
+        "    background: %5;"
         "}"
         "QComboBox:disabled {"
-        "    color: palette(text);"
-        "    background: rgba(128, 128, 128, 0.12);"
+        "    color: %6;"
+        "    background: %7;"
         "}"
         "QComboBox::drop-down {"
         "    border: none;"
-        "    width: %2px;"
+        "    width: %8px;"
         "}"
         "QComboBox QAbstractItemView {"
-        "    background-color: palette(base);"
-        "    color: palette(text);"
-        "    border: 1px solid rgba(128, 128, 128, 0.32);"
+        "    background-color: %9;"
+        "    color: %4;"
+        "    border: 1px solid %2;"
         "    border-radius: 10px;"
         "    padding: 4px;"
-        "    selection-background-color: palette(highlight);"
-        "    selection-color: palette(highlighted-text);"
+        "    selection-background-color: %10;"
+        "    selection-color: %11;"
         "    outline: none;"
         "}")
+        .arg(selectorBackground)
+        .arg(borderColor)
         .arg(multiplePlayers ? 22 : 12)
-        .arg(multiplePlayers ? 20 : 0));
+        .arg(primaryColor)
+        .arg(selectorHover)
+        .arg(secondaryColor)
+        .arg(selectorDisabled)
+        .arg(multiplePlayers ? 20 : 0)
+        .arg(surfaceColor)
+        .arg(accentColor)
+        .arg(QStringLiteral("#ffffff")));
 }
 
 void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
