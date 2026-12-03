@@ -14,6 +14,9 @@ All notable changes to this project are documented in this file.
 - Apply the theme text palette to the selector and refresh it when the theme
   changes.
 - Apply theme colors to the player status badge.
+- Use the theme's primary text color for the refresh action icon.
+- Refine the themed menu's corner radius and item spacing.
+- Add a pointing-hand cursor and inset hover highlighting to menu items.
 
 ## [2.3.1] - 2026-12-02
 

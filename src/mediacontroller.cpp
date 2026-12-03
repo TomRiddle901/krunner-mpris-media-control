@@ -1178,7 +1178,7 @@ MediaController::MediaController(QWidget *parent)
                 m_moreButton->setToolTip(QStringLiteral("Controllo player e info in corso..."));
                 m_moreButton->setIcon(drawMediaGlyph(
                     MediaGlyph::Refresh,
-                    palette().color(QPalette::WindowText),
+                    m_themeManager->primaryText(),
                     16,
                     devicePixelRatioF()));
 
@@ -1192,7 +1192,7 @@ MediaController::MediaController(QWidget *parent)
                         m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
                         m_moreButton->setIcon(drawMediaGlyph(
                             MediaGlyph::More,
-                            palette().color(QPalette::WindowText),
+                            m_themeManager->primaryText(),
                             16,
                             devicePixelRatioF()));
                     });
@@ -1546,13 +1546,19 @@ void MediaController::applyThemeStyles()
         "    background: %1;"
         "    color: %2;"
         "    border: 1px solid %3;"
+        "    border-radius: 10px;"
         "}"
         "QMenu::item {"
         "    background: transparent;"
         "    color: %2;"
+        "    border-radius: 6px;"
+        "    padding: 4px 8px;"
+        "    margin: 2px 6px;"
         "}"
         "QMenu::item:selected {"
         "    background: %4;"
+        "    color: %2;"
+        "    border-radius: 6px;"
         "}"
         "QMenu::item:disabled {"
         "    color: %5;"
@@ -1561,6 +1567,7 @@ void MediaController::applyThemeStyles()
              buttonHover, secondaryColor);
 
     m_moreMenu->setStyleSheet(menuStyle);
+    m_moreMenu->setCursor(Qt::PointingHandCursor);
 
     const QString muteButtonStyle = QStringLiteral(
         "QPushButton {"
