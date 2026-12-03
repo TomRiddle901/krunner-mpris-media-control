@@ -352,7 +352,16 @@ QIcon drawMediaGlyph(MediaGlyph glyph, const QColor &color, int size, qreal dpr 
     return QIcon(pixmap);
 }
 
-QPixmap makeRoundedArtwork(const QPixmap &source, const QSize &targetSize, int radius, qreal dpr)
+QPixmap makeRoundedArtwork(
+    const QPixmap &source,
+    const QSize &targetSize,
+    int radius,
+    qreal dpr,
+    const QColor &backgroundColor,
+    const QColor &accentColor,
+    const QColor &ringColor,
+    const QColor &noteColor,
+    const QColor &borderColor)
 {
     const QSize physicalSize(
         qRound(targetSize.width() * dpr),
@@ -383,10 +392,9 @@ QPixmap makeRoundedArtwork(const QPixmap &source, const QSize &targetSize, int r
             scaled,
             QRect(offsetX, offsetY, physicalSize.width(), physicalSize.height()));
     } else {
-        // Placeholder elegante con gradiente e nota musicale vettoriale
-        const QPalette pal = QApplication::palette();
-        QColor baseBg = pal.color(QPalette::AlternateBase);
-        QColor accent = pal.color(QPalette::Highlight);
+        // Placeholder con colori personalizzati del tema
+        QColor baseBg = backgroundColor;
+        QColor accent = accentColor;
         accent.setAlpha(48);
 
         QLinearGradient grad(0, 0, targetSize.width(), targetSize.height());
@@ -395,19 +403,19 @@ QPixmap makeRoundedArtwork(const QPixmap &source, const QSize &targetSize, int r
         painter.fillRect(QRectF(0, 0, targetSize.width(), targetSize.height()), grad);
 
         // Cerchio vinile centrale sottile
-        QColor ringColor = pal.color(QPalette::Mid);
-        ringColor.setAlpha(55);
-        painter.setPen(QPen(ringColor, 1.5));
+        QColor ring = ringColor;
+        ring.setAlpha(55);
+        painter.setPen(QPen(ring, 1.5));
         painter.setBrush(Qt::NoBrush);
         const qreal cx = targetSize.width() / 2.0;
         const qreal cy = targetSize.height() / 2.0;
         painter.drawEllipse(QPointF(cx, cy), 34.0, 34.0);
 
         // Nota musicale
-        QColor noteColor = pal.color(QPalette::Text);
-        noteColor.setAlpha(140);
+        QColor note = noteColor;
+        note.setAlpha(140);
         painter.setPen(Qt::NoPen);
-        painter.setBrush(noteColor);
+        painter.setBrush(note);
         painter.drawEllipse(QPointF(cx - 7.0, cy + 11.0), 6.5, 5.0);
         painter.drawEllipse(QPointF(cx + 9.0, cy + 8.0), 6.5, 5.0);
         painter.drawRoundedRect(QRectF(cx - 2.3, cy - 13.0, 2.6, 24.0), 1.2, 1.2);
@@ -424,7 +432,9 @@ QPixmap makeRoundedArtwork(const QPixmap &source, const QSize &targetSize, int r
 
     // Bordo interno sottilissimo per definire la copertina su qualsiasi sfondo
     painter.setClipping(false);
-    painter.setPen(QPen(QColor(128, 128, 128, 45), 1.0));
+    QColor artworkBorder = borderColor;
+    artworkBorder.setAlpha(45);
+    painter.setPen(QPen(artworkBorder, 1.0));
     painter.setBrush(Qt::NoBrush);
     painter.drawRoundedRect(
         QRectF(0.5, 0.5, targetSize.width() - 1.0, targetSize.height() - 1.0),
@@ -2248,7 +2258,12 @@ void MediaController::updateArtwork(const QVariantMap &data)
         artwork,
         QSize(kArtworkSize, kArtworkSize),
         kArtworkRadius,
-        devicePixelRatioF());
+        devicePixelRatioF(),
+        m_themeManager->surfaceBackground(),
+        m_themeManager->accent(),
+        m_themeManager->border(),
+        m_themeManager->primaryText(),
+        m_themeManager->border());
     m_artworkLabel->setPixmap(m_cachedArtwork);
 }
 

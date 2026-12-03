@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file.
 - Use the theme's primary text color for the refresh action icon.
 - Refine the themed menu's corner radius and item spacing.
 - Add a pointing-hand cursor and inset hover highlighting to menu items.
+- Use theme-provided colors for the artwork placeholder and border.
 
 ## [2.3.1] - 2026-12-02
 
