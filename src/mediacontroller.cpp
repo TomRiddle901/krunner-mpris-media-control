@@ -1466,22 +1466,36 @@ void MediaController::applyThemeStyles()
     m_positionSlider->setStyleSheet(sliderStyle);
     m_volumeSlider->setStyleSheet(sliderStyle);
 
+    const QString neutralSubtle = QStringLiteral("rgba(%1, %2, %3, 0.08)")
+                                      .arg(border.red())
+                                      .arg(border.green())
+                                      .arg(border.blue());
+
+    const QString neutralBorder = QStringLiteral("rgba(%1, %2, %3, 0.15)")
+                                      .arg(border.red())
+                                      .arg(border.green())
+                                      .arg(border.blue());
+
     m_playPauseButton->setStyleSheet(QStringLiteral(
         "QPushButton {"
-        "    background: rgba(128, 128, 128, 0.08);"
-        "    border: 1px solid rgba(128, 128, 128, 0.15);"
+        "    background: %1;"
+        "    border: 1px solid %2;"
         "    border-radius: 20px;"
         "    min-width: 40px; max-width: 40px;"
         "    min-height: 40px; max-height: 40px;"
         "}"
         "QPushButton:hover {"
-        "    background: %1;"
-        "    border-color: %2;"
+        "    background: %3;"
+        "    border-color: %4;"
         "}"
         "QPushButton:pressed {"
-        "    background: %3;"
-        "    border-color: %2;"
-        "}").arg(accentSubtle, accentBorder, accentHover));
+        "    background: %5;"
+        "    border-color: %4;"
+        "}").arg(neutralSubtle,
+                 neutralBorder,
+                 accentSubtle,
+                 accentBorder,
+                 accentHover));
 
     const QString headerActionStyle = QStringLiteral(
         "QPushButton {"

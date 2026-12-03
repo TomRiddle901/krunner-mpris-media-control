@@ -31,6 +31,7 @@ All notable changes to this project are documented in this file.
 - Keep the wrapper translucent and remove its stylesheet border.
 - Style both sliders with transparent backgrounds and explicit themed track,
   progress and handle colors.
+- Derive the Play/Pause button's neutral background and border from the theme.
 
 ## [2.3.0] - 2026-12-02
 
