@@ -36,6 +36,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPalette>
 #include <QPixmap>
 #include <QProcess>
 #include <QPushButton>
@@ -1281,6 +1282,7 @@ MediaController::MediaController(QWidget *parent)
     connect(m_themeManager, &ThemeManager::themeChanged,
             this, [this]() {
                 applyThemeStyles();
+                updateSelectorStyle(m_playerSelector->count() > 1);
                 applyDynamicIcons();
             });
 
@@ -1740,6 +1742,12 @@ void MediaController::updateSelectorStyle(bool multiplePlayers)
     const QColor border = m_themeManager->border();
     const QColor accent = m_themeManager->accent();
 
+    QPalette selectorPalette = m_playerSelector->palette();
+    selectorPalette.setColor(QPalette::Text, fg);
+    selectorPalette.setColor(QPalette::ButtonText, fg);
+    selectorPalette.setColor(QPalette::HighlightedText, Qt::white);
+    m_playerSelector->setPalette(selectorPalette);
+
     const QString primaryColor = fg.name(QColor::HexRgb);
     const QString secondaryColor = secondary.name(QColor::HexRgb);
     const QString surfaceColor = surface.name(QColor::HexRgb);
@@ -1800,7 +1808,7 @@ void MediaController::updateSelectorStyle(bool multiplePlayers)
         .arg(multiplePlayers ? 22 : 12)
         .arg(primaryColor)
         .arg(selectorHover)
-        .arg(secondaryColor)
+        .arg(primaryColor)
         .arg(selectorDisabled)
         .arg(multiplePlayers ? 20 : 0)
         .arg(surfaceColor)

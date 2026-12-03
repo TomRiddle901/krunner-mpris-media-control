@@ -10,6 +10,9 @@ All notable changes to this project are documented in this file.
 
 - Style the player selector with theme-derived colors while preserving its
   existing geometry.
+- Use the primary theme text color for the disabled player selector.
+- Apply the theme text palette to the selector and refresh it when the theme
+  changes.
 
 ## [2.3.1] - 2026-12-02
 
