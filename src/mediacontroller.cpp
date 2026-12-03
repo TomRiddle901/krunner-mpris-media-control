@@ -1818,11 +1818,26 @@ void MediaController::updateSelectorStyle(bool multiplePlayers)
 
 void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
 {
-    const QColor fg = palette().color(QPalette::WindowText);
-    const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 185)")
-                                  .arg(fg.red())
-                                  .arg(fg.green())
-                                  .arg(fg.blue());
+    const QColor primary = m_themeManager->primaryText();
+    const QColor secondary = m_themeManager->secondaryText();
+    const QColor border = m_themeManager->border();
+    const QColor accent = m_themeManager->accent();
+
+    const QString primaryColor = primary.name(QColor::HexRgb);
+    const QString secondaryColor = secondary.name(QColor::HexRgb);
+    const QString accentColor = accent.name(QColor::HexRgb);
+
+    const QString neutralBackground =
+        QStringLiteral("rgba(%1, %2, %3, 0.12)")
+            .arg(border.red())
+            .arg(border.green())
+            .arg(border.blue());
+
+    const QString playingBackground =
+        QStringLiteral("rgba(%1, %2, %3, 0.13)")
+            .arg(border.red())
+            .arg(border.green())
+            .arg(border.blue());
 
     if (!hasPlayer) {
         m_statusBadge->setText(QStringLiteral("Offline"));
@@ -1830,9 +1845,10 @@ void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
             "font-size: 10.5px;"
             "font-weight: 600;"
             "color: %1;"
-            "background: rgba(128, 128, 128, 0.12);"
+            "background: %2;"
             "border-radius: 10px;"
-            "padding: 3px 9px;").arg(mutedRgba));
+            "padding: 3px 9px;")
+            .arg(secondaryColor, neutralBackground));
         return;
     }
 
@@ -1841,28 +1857,31 @@ void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 700;"
-            "color: palette(highlight);"
-            "background: rgba(128, 128, 128, 0.13);"
+            "color: %1;"
+            "background: %2;"
             "border-radius: 10px;"
-            "padding: 3px 9px;"));
+            "padding: 3px 9px;")
+            .arg(accentColor, playingBackground));
     } else if (status == QStringLiteral("Paused")) {
         m_statusBadge->setText(QStringLiteral("❚❚ In pausa"));
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 600;"
-            "color: palette(window-text);"
-            "background: rgba(128, 128, 128, 0.13);"
+            "color: %1;"
+            "background: %2;"
             "border-radius: 10px;"
-            "padding: 3px 9px;"));
+            "padding: 3px 9px;")
+            .arg(primaryColor, playingBackground));
     } else {
         m_statusBadge->setText(QStringLiteral("■ Fermo"));
         m_statusBadge->setStyleSheet(QStringLiteral(
             "font-size: 10.5px;"
             "font-weight: 600;"
             "color: %1;"
-            "background: rgba(128, 128, 128, 0.12);"
+            "background: %2;"
             "border-radius: 10px;"
-            "padding: 3px 9px;").arg(mutedRgba));
+            "padding: 3px 9px;")
+            .arg(secondaryColor, neutralBackground));
     }
 }
 

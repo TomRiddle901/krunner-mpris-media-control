@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 - Use the primary theme text color for the disabled player selector.
 - Apply the theme text palette to the selector and refresh it when the theme
   changes.
+- Apply theme colors to the player status badge.
 
 ## [2.3.1] - 2026-12-02
 
