@@ -1376,7 +1376,7 @@ void MediaController::applyThemeStyles()
     m_albumLabel->setStyleSheet(QStringLiteral(
         "font-size: 12px;"
         "font-weight: 400;"
-        "color: %1;").arg(primaryColor));
+        "color: %1;").arg(secondaryColor));
 
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
@@ -1393,9 +1393,13 @@ void MediaController::applyThemeStyles()
         "font-size: 10.5px;"
         "font-weight: 600;"
         "color: %1;"
-        "background: rgba(128, 128, 128, 0.12);"
+        "background: rgba(%2, %3, %4, 0.12);"
         "border-radius: 6px;"
-        "padding: 2px 7px;").arg(secondaryColor));
+        "padding: 2px 7px;")
+        .arg(secondaryColor)
+        .arg(border.red())
+        .arg(border.green())
+        .arg(border.blue()));
 
     const QColor accent = m_themeManager->accent();
     const QString accentSubtle = QStringLiteral("rgba(%1, %2, %3, 0.15)")

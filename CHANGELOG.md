@@ -23,9 +23,10 @@ All notable changes to this project are documented in this file.
 - Read the controller's accent color from `ThemeManager`.
 - Use `ThemeManager` colors for the controller's dynamic icons.
 - Style the controller card with the selected theme's surface and border colors.
-- Apply the secondary theme color to technical metadata text.
-- Use the primary text color for title, artist, album, volume percentage and
-  time labels, and the theme border color for the unplayed slider track.
+- Apply the secondary theme color to album and technical metadata text, with
+  the technical label background derived from the theme border color.
+- Use the primary text color for title, artist, volume percentage and time
+  labels, and the theme border color for the unplayed slider track.
 - Apply the window theme color to the controller's central wrapper.
 - Keep the wrapper translucent and remove its stylesheet border.
 - Style both sliders with transparent backgrounds and explicit themed track,
