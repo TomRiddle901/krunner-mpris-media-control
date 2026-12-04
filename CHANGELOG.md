@@ -10,6 +10,8 @@ All notable changes to this project are documented in this file.
 
 - Add separate theme colors for general, title, artist, and album text while
   retaining the legacy text getters for compatibility.
+- Apply the individual theme text colors to the title, artist, and album labels.
+- Replace legacy text getter calls in the media controller with `textColor()`.
 - Remove the redundant initial stylesheet from the artist label.
 - Remove the redundant initial stylesheet from the album label.
 - Remove the redundant initial stylesheet from the playback time label.

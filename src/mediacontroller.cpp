@@ -1167,7 +1167,7 @@ MediaController::MediaController(QWidget *parent)
                 m_moreButton->setToolTip(QStringLiteral("Controllo player e info in corso..."));
                 m_moreButton->setIcon(drawMediaGlyph(
                     MediaGlyph::Refresh,
-                    m_themeManager->primaryText(),
+                    m_themeManager->textColor(),
                     16,
                     devicePixelRatioF()));
 
@@ -1181,7 +1181,7 @@ MediaController::MediaController(QWidget *parent)
                         m_moreButton->setToolTip(QStringLiteral("Altre azioni"));
                         m_moreButton->setIcon(drawMediaGlyph(
                             MediaGlyph::More,
-                            m_themeManager->primaryText(),
+                            m_themeManager->textColor(),
                             16,
                             devicePixelRatioF()));
                     });
@@ -1283,14 +1283,20 @@ MediaController::MediaController(QWidget *parent)
 
 void MediaController::applyThemeStyles()
 {
-    const QColor fg = m_themeManager->primaryText();
-    const QColor secondary = m_themeManager->secondaryText();
+    const QColor fg = m_themeManager->textColor();
+    const QColor title = m_themeManager->titleText();
+    const QColor artist = m_themeManager->artistText();
+    const QColor album = m_themeManager->albumText();
+    const QColor secondary = m_themeManager->textColor();
     const QColor surface = m_themeManager->surfaceBackground();
     const QColor border = m_themeManager->border();
     const QColor windowBg = m_themeManager->windowBackground();
 
     const QString secondaryColor = secondary.name(QColor::HexRgb);
     const QString primaryColor = fg.name(QColor::HexRgb);
+    const QString titleColor = title.name(QColor::HexRgb);
+    const QString artistColor = artist.name(QColor::HexRgb);
+    const QString albumColor = album.name(QColor::HexRgb);
     const QString surfaceColor = surface.name(QColor::HexRgb);
     const QString borderColor = border.name(QColor::HexRgb);
     const QString windowColor = windowBg.name(QColor::HexRgb);
@@ -1320,17 +1326,17 @@ void MediaController::applyThemeStyles()
     m_titleLabel->setStyleSheet(QStringLiteral(
         "font-size: 18px;"
         "font-weight: 800;"
-        "color: %1;").arg(primaryColor));
+        "color: %1;").arg(titleColor));
 
     m_artistLabel->setStyleSheet(QStringLiteral(
         "font-size: 13px;"
         "font-weight: 600;"
-        "color: %1;").arg(primaryColor));
+        "color: %1;").arg(artistColor));
 
     m_albumLabel->setStyleSheet(QStringLiteral(
         "font-size: 12px;"
         "font-weight: 400;"
-        "color: %1;").arg(secondaryColor));
+        "color: %1;").arg(albumColor));
 
     const QString mutedRgba = QStringLiteral("rgba(%1, %2, %3, 195)")
                                   .arg(fg.red())
@@ -1611,7 +1617,7 @@ void MediaController::applyThemeStyles()
 void MediaController::applyDynamicIcons()
 {
     const qreal dpr = devicePixelRatioF();
-    const QColor fg = m_themeManager->primaryText();
+    const QColor fg = m_themeManager->textColor();
     const QColor mutedIconCol(fg.red(), fg.green(), fg.blue(), 200);
     const QColor accentCol = m_themeManager->accent();
 
@@ -1732,8 +1738,8 @@ void MediaController::updatePlaybackModes()
 
 void MediaController::updateSelectorStyle(bool multiplePlayers)
 {
-    const QColor fg = m_themeManager->primaryText();
-    const QColor secondary = m_themeManager->secondaryText();
+    const QColor fg = m_themeManager->textColor();
+    const QColor secondary = m_themeManager->textColor();
     const QColor surface = m_themeManager->surfaceBackground();
     const QColor border = m_themeManager->border();
     const QColor accent = m_themeManager->accent();
@@ -1814,8 +1820,8 @@ void MediaController::updateSelectorStyle(bool multiplePlayers)
 
 void MediaController::updateStatusBadge(const QString &status, bool hasPlayer)
 {
-    const QColor primary = m_themeManager->primaryText();
-    const QColor secondary = m_themeManager->secondaryText();
+    const QColor primary = m_themeManager->textColor();
+    const QColor secondary = m_themeManager->textColor();
     const QColor border = m_themeManager->border();
     const QColor accent = m_themeManager->accent();
 
@@ -2241,7 +2247,7 @@ void MediaController::updateArtwork(const QVariantMap &data)
         m_themeManager->surfaceBackground(),
         m_themeManager->accent(),
         m_themeManager->border(),
-        m_themeManager->primaryText(),
+        m_themeManager->textColor(),
         m_themeManager->border());
     m_artworkLabel->setPixmap(m_cachedArtwork);
 }
