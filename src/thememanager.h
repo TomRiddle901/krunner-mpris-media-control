@@ -32,10 +32,6 @@ public:
     QColor titleText() const;
     QColor artistText() const;
     QColor albumText() const;
-
-    // Getter temporanei di compatibilità
-    QColor primaryText() const;
-    QColor secondaryText() const;
     QColor accent() const;
     QColor border() const;
 

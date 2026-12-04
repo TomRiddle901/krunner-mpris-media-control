@@ -262,16 +262,6 @@ QColor ThemeManager::albumText() const
         : activeTheme().albumText;
 }
 
-QColor ThemeManager::primaryText() const
-{
-    return textColor();
-}
-
-QColor ThemeManager::secondaryText() const
-{
-    return textColor();
-}
-
 QColor ThemeManager::accent() const
 {
     return m_mode == ThemeMode::System
