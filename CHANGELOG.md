@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## [2.3.4] - 2026-12-04
+
+### Changed
+
+- Remove the redundant initial stylesheet from the artist label.
+
 ## [2.3.3] - 2026-12-03
 
 ### Changed

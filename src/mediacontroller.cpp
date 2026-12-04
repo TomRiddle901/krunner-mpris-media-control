@@ -916,10 +916,6 @@ MediaController::MediaController(QWidget *parent)
     m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_artistLabel->setMinimumHeight(20);
     m_artistLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    m_artistLabel->setStyleSheet(
-        "font-size: 13px;"
-        "font-weight: 600;"
-        "color: #FFFFFF;");
 
     m_albumLabel = new QLabel(cardWidget);
     m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
