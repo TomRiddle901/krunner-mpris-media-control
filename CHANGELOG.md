@@ -9,6 +9,9 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - Remove the redundant initial stylesheet from the artist label.
+- Remove the redundant initial stylesheet from the album label.
+- Remove the redundant initial stylesheet from the playback time label.
+- Remove the redundant initial stylesheet from the duration label.
 
 ## [2.3.3] - 2026-12-03
 

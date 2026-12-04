@@ -921,10 +921,6 @@ MediaController::MediaController(QWidget *parent)
     m_albumLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_albumLabel->setMinimumHeight(20);
     m_albumLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    m_albumLabel->setStyleSheet(
-        "font-size: 12px;"
-        "font-weight: 400;"
-        "color: #B0B0B0;");
 
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -953,13 +949,9 @@ MediaController::MediaController(QWidget *parent)
 
     m_timeLabel = new QLabel(QStringLiteral("--:--"), cardWidget);
     m_timeLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    m_timeLabel->setStyleSheet(QStringLiteral(
-        "font-size: 11px; font-family: monospace; color: palette(mid);"));
 
     m_durationLabel = new QLabel(QStringLiteral("--:--"), cardWidget);
     m_durationLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    m_durationLabel->setStyleSheet(QStringLiteral(
-        "font-size: 11px; font-family: monospace; color: palette(mid);"));
 
     auto *timestampsLayout = new QHBoxLayout;
     timestampsLayout->setContentsMargins(2, 0, 2, 0);
