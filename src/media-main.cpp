@@ -1,4 +1,3 @@
-
 #include "mediacontroller.h"
 
 #include <QApplication>
