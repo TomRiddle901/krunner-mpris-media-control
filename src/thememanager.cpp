@@ -110,8 +110,10 @@ bool ThemeManager::loadColors(
     const QStringList keys = {
         "windowBackground",
         "surfaceBackground",
-        "primaryText",
-        "secondaryText",
+        "textColor",
+        "titleText",
+        "artistText",
+        "albumText",
         "accent",
         "border"
     };
@@ -139,11 +141,17 @@ bool ThemeManager::loadColors(
     colors.surfaceBackground =
         QColor(object.value("surfaceBackground").toString());
 
-    colors.primaryText =
-        QColor(object.value("primaryText").toString());
+    colors.textColor =
+        QColor(object.value("textColor").toString());
 
-    colors.secondaryText =
-        QColor(object.value("secondaryText").toString());
+    colors.titleText =
+        QColor(object.value("titleText").toString());
+
+    colors.artistText =
+        QColor(object.value("artistText").toString());
+
+    colors.albumText =
+        QColor(object.value("albumText").toString());
 
     colors.accent =
         QColor(object.value("accent").toString());
@@ -191,11 +199,17 @@ ThemeManager::ThemeColors ThemeManager::systemTheme() const
     colors.surfaceBackground =
         palette.color(QPalette::Button);
 
-    colors.primaryText =
+    colors.textColor =
         palette.color(QPalette::WindowText);
 
-    colors.secondaryText =
-        palette.color(QPalette::Mid);
+    colors.titleText =
+        palette.color(QPalette::WindowText);
+
+    colors.artistText =
+        palette.color(QPalette::WindowText);
+
+    colors.albumText =
+        palette.color(QPalette::WindowText);
 
     colors.accent =
         palette.color(QPalette::Highlight);
@@ -220,18 +234,42 @@ QColor ThemeManager::surfaceBackground() const
         : activeTheme().surfaceBackground;
 }
 
-QColor ThemeManager::primaryText() const
+QColor ThemeManager::textColor() const
 {
     return m_mode == ThemeMode::System
-        ? systemTheme().primaryText
-        : activeTheme().primaryText;
+        ? systemTheme().textColor
+        : activeTheme().textColor;
+}
+
+QColor ThemeManager::titleText() const
+{
+    return m_mode == ThemeMode::System
+        ? systemTheme().titleText
+        : activeTheme().titleText;
+}
+
+QColor ThemeManager::artistText() const
+{
+    return m_mode == ThemeMode::System
+        ? systemTheme().artistText
+        : activeTheme().artistText;
+}
+
+QColor ThemeManager::albumText() const
+{
+    return m_mode == ThemeMode::System
+        ? systemTheme().albumText
+        : activeTheme().albumText;
+}
+
+QColor ThemeManager::primaryText() const
+{
+    return textColor();
 }
 
 QColor ThemeManager::secondaryText() const
 {
-    return m_mode == ThemeMode::System
-        ? systemTheme().secondaryText
-        : activeTheme().secondaryText;
+    return textColor();
 }
 
 QColor ThemeManager::accent() const

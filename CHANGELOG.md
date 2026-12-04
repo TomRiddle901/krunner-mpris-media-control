@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Add separate theme colors for general, title, artist, and album text while
+  retaining the legacy text getters for compatibility.
 - Remove the redundant initial stylesheet from the artist label.
 - Remove the redundant initial stylesheet from the album label.
 - Remove the redundant initial stylesheet from the playback time label.

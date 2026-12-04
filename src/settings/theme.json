@@ -1,19 +1,23 @@
 {
-    "mode": "system",
+    "mode": "dark",
     "themes": {
         "light": {
             "windowBackground": "#f5f5f5",
             "surfaceBackground": "#ffffff",
-            "primaryText": "#202020",
-            "secondaryText": "#707070",
+            "textColor": "#202020",
+            "titleText": "#202020",
+            "artistText": "#202020",
+            "albumText": "#707070",
             "accent": "#3584e4",
             "border": "#dcdcdc"
         },
         "dark": {
-            "windowBackground": "#202124",
+            "windowBackground": "#292a2d",
             "surfaceBackground": "#292a2d",
-            "primaryText": "#f1f3f4",
-            "secondaryText": "#aeb0b5",
+            "textColor": "#f1f3f4",
+            "titleText": "#f1f3f4",
+            "artistText": "#f1f3f4",
+            "albumText": "#00ff00",
             "accent": "#78aeed",
             "border": "#414247"
         }

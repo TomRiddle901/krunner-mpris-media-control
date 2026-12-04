@@ -28,6 +28,12 @@ public:
 
     QColor windowBackground() const;
     QColor surfaceBackground() const;
+    QColor textColor() const;
+    QColor titleText() const;
+    QColor artistText() const;
+    QColor albumText() const;
+
+    // Getter temporanei di compatibilità
     QColor primaryText() const;
     QColor secondaryText() const;
     QColor accent() const;
@@ -43,8 +49,10 @@ private:
     struct ThemeColors {
         QColor windowBackground;
         QColor surfaceBackground;
-        QColor primaryText;
-        QColor secondaryText;
+        QColor textColor;
+        QColor titleText;
+        QColor artistText;
+        QColor albumText;
         QColor accent;
         QColor border;
     };
