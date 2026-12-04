@@ -911,8 +911,6 @@ MediaController::MediaController(QWidget *parent)
     m_titleLabel = new QLabel(cardWidget);
     m_titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_titleLabel->setWordWrap(true);
-    m_titleLabel->setStyleSheet(QStringLiteral(
-        "font-size: 18px; font-weight: 800; color: palette(text);"));
 
     m_artistLabel = new QLabel(cardWidget);
     m_artistLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
@@ -935,13 +933,6 @@ MediaController::MediaController(QWidget *parent)
     m_technicalLabel = new QLabel(cardWidget);
     m_technicalLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     m_technicalLabel->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
-    m_technicalLabel->setStyleSheet(QStringLiteral(
-        "font-size: 10.5px;"
-        "font-weight: 600;"
-        "color: palette(mid);"
-        "background: rgba(128, 128, 128, 0.12);"
-        "border-radius: 6px;"
-        "padding: 2px 7px;"));
     m_technicalLabel->hide();
 
     auto *detailsLayout = new QVBoxLayout;

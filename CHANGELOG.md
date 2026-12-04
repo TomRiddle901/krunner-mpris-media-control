@@ -18,6 +18,8 @@ All notable changes to this project are documented in this file.
 - Refine the themed menu's corner radius and item spacing.
 - Add a pointing-hand cursor and inset hover highlighting to menu items.
 - Use theme-provided colors for the artwork placeholder and border.
+- Remove the redundant initial stylesheet from the technical metadata label.
+- Remove the redundant initial stylesheet from the track title label.
 
 ## [2.3.1] - 2026-12-02
 
